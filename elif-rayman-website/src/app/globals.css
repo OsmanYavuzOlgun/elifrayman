@@ -598,6 +598,8 @@ html:not([data-theme='light']) .map__frame { filter: invert(.9) hue-rotate(180de
 }
 
 @media (max-width: 560px) {
+  .eq-wrap__head { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .eq-wrap { padding: 1.3rem 1.1rem 1.5rem; border-radius: 22px; }
   .eq__topics { grid-template-columns: 1fr; }
   .eq__topics button { min-height: 64px; }
   .tgrid { grid-template-columns: 1fr; }
