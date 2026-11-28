@@ -3,7 +3,7 @@ export const contactConfig = {
   phone: '+905073677190',
   phoneDisplay: '+90 507 367 71 90',
   whatsappNumber: '905073677190',
-  email: 'elifrayman@xxx.com',
+  email: 'elifrayman@gmail.com',
   city: 'İstanbul',
   country: 'Türkiye',
   linkedin: 'https://www.linkedin.com/in/elif-rayman/',

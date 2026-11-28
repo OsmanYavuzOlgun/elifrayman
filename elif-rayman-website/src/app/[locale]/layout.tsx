@@ -1,46 +1,79 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
+import { Bodoni_Moda, Manrope, JetBrains_Mono } from 'next/font/google';
+import '../globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ContactWidget } from '@/components/ContactWidget';
+import { Motion } from '@/components/Motion';
+import { MobileBar } from '@/components/MobileBar';
+import { JsonLd } from '@/components/JsonLd';
 import { locales, type Locale } from '@/lib/content';
+import { siteGraph, siteName, siteUrl } from '@/lib/seo';
 
-const siteUrl = 'https://www.elifrayman.com';
-const siteName = 'Elif Rayman | Dentistry & Dental Tourism';
-const localizedSeo = {
+const display = Bodoni_Moda({ subsets: ['latin', 'latin-ext'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap' });
+const sans = Manrope({ subsets: ['latin', 'latin-ext'], variable: '--font-sans', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-mono', display: 'swap', weight: ['400', '500'] });
+
+const home = {
   en: {
-    title: 'Elif Rayman | Dentist & Dental Tourism in \u0130stanbul, T\u00fcrkiye',
-    description: 'Discover Elif Rayman\u2019s dental care approach, treatment information, international patient guidance, and clinic details in \u0130stanbul, T\u00fcrkiye.',
-    ogTitle: 'Elif Rayman | Dentist & Dental Tourism in \u0130stanbul',
-    ogDescription: 'Professional dental care information, international patient guidance, and clinic details in \u0130stanbul, T\u00fcrkiye.',
-    locale: 'en_GB',
+    title: 'Dt. Elif Rayman | Dentist in İstanbul · Dental Tourism in Türkiye',
+    description: 'Dentist Elif Rayman in Suadiye, İstanbul: smile design, dental implants, veneers and preventive care, with clear guidance for international patients visiting Türkiye.',
   },
   tr: {
-    title: 'Dt. Elif Rayman | \u0130stanbul Di\u015f Hekimli\u011fi ve Sa\u011fl\u0131k Turizmi',
-    description: 'Dt. Elif Rayman ile a\u011f\u0131z ve di\u015f sa\u011fl\u0131\u011f\u0131, tedavi s\u00fcre\u00e7leri, sa\u011fl\u0131k turizmi ve \u0130stanbul\u2019daki klinik bilgilerini ke\u015ffedin.',
-    ogTitle: 'Dt. Elif Rayman | \u0130stanbul Di\u015f Hekimli\u011fi ve Sa\u011fl\u0131k Turizmi',
-    ogDescription: 'A\u011f\u0131z ve di\u015f sa\u011fl\u0131\u011f\u0131, uluslararas\u0131 hasta bilgilendirmesi ve \u0130stanbul\u2019daki klinik detaylar\u0131.',
-    locale: 'tr_TR',
+    title: 'Dt. Elif Rayman | İstanbul Diş Hekimi · Sağlık Turizmi',
+    description: 'Diş Hekimi Elif Rayman, İstanbul Suadiye: gülüş tasarımı, diş implantı, lamina veneer ve koruyucu bakım hakkında bilgi; uluslararası hastalar için sağlık turizmi rehberi.',
   },
 } as const;
 
+export function generateStaticParams() { return locales.map((locale) => ({ locale })); }
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const content = locale === 'tr' ? localizedSeo.tr : localizedSeo.en;
-  const url = `${siteUrl}/${locale}`;
+  const l = (locale === 'tr' ? 'tr' : 'en') as Locale;
   return {
-    title: content.title,
-    description: content.description,
-    alternates: { canonical: url, languages: { en: `${siteUrl}/en`, tr: `${siteUrl}/tr`, 'x-default': `${siteUrl}/en` } },
-    openGraph: { type: 'website', siteName, locale: content.locale, title: content.ogTitle, description: content.ogDescription, url, images: [{ url: `${siteUrl}/og-image.png`, width: 1200, height: 630, alt: content.ogTitle }] },
-    twitter: { card: 'summary_large_image', title: content.ogTitle, description: content.ogDescription, images: [`${siteUrl}/twitter-image.png`] },
+    metadataBase: new URL(siteUrl),
+    title: { default: home[l].title, template: `%s | ${siteName}` },
+    description: home[l].description,
+    applicationName: siteName,
+    authors: [{ name: 'Dt. Elif Rayman', url: `${siteUrl}/${l}/about` }],
+    creator: 'Dt. Elif Rayman',
+    category: 'health',
+    formatDetection: { telephone: true, email: true, address: true },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   };
 }
 
-export function generateStaticParams() { return locales.map(locale => ({ locale })); }
+export const viewport: Viewport = {
+  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#080706' }, { media: '(prefers-color-scheme: light)', color: '#f6f1e9' }],
+  colorScheme: 'dark light',
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
+
+/** Runs before first paint so the saved / system theme never flashes. */
+const themeScript = `try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default async function LocaleLayout({ children, params }: Readonly<{ children: React.ReactNode; params: Promise<{ locale: string }> }>) {
   const { locale } = await params;
   if (!locales.includes(locale as Locale)) notFound();
-  return <><a className="skip" href="#main">Skip to content</a><Header locale={locale as Locale} /><main id="main">{children}</main><ContactWidget locale={locale as Locale} /><Footer locale={locale as Locale} /></>;
+  const l = locale as Locale;
+  return (
+    <html lang={l} suppressHydrationWarning data-theme="dark" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <JsonLd data={siteGraph(l)} />
+      </head>
+      <body>
+        <a className="skip" href="#main">{l === 'tr' ? 'İçeriğe geç' : 'Skip to content'}</a>
+        <Header locale={l} />
+        <main id="main">{children}</main>
+        <ContactWidget locale={l} />
+        <MobileBar locale={l} />
+        <Footer locale={l} />
+        <Motion locale={l} />
+      </body>
+    </html>
+  );
 }

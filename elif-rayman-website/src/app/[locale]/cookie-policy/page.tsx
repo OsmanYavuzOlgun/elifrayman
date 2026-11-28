@@ -1,2 +1,12 @@
-import { type Locale } from '@/lib/content';
-export default async function CookiePage({params}:{params:Promise<{locale:Locale}>}){const {locale}=await params; return <section className="page-hero"><div className="container"><div className="eyebrow">{locale==='tr'?'Çerez politikası':'Cookie policy'}</div><h1>{locale==='tr'?'Kontrol sizde.':'You stay in control.'}</h1><p className="lead">{locale==='tr'?'Bu sürümde analiz ve pazarlama çerezleri etkin değildir. Üretim yayını öncesinde uygulanabilir çerez onayı gereksinimleri doğrulanmalıdır.':'Analytics and marketing cookies are not enabled in this version. Applicable consent requirements should be verified before production.'}</p></div></section>}
+import type { Metadata } from 'next';
+import { LegalPage } from '@/components/LegalPage';
+import { legal } from '@/lib/legal';
+import { pageMetadata } from '@/lib/seo';
+import type { Locale } from '@/lib/content';
+
+type P = { params: Promise<{ locale: Locale }> };
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { locale } = await params; const d = legal[locale].cookies;
+  return pageMetadata({ locale, path: '/cookie-policy', title: d.title, description: d.metaDescription });
+}
+export default async function CookiePage({ params }: P) { const { locale } = await params; return <LegalPage doc={legal[locale].cookies} locale={locale} />; }

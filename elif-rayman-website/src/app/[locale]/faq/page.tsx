@@ -1,2 +1,20 @@
-import { FAQSection, CTASection } from '@/components/SiteSections'; import { type Locale, getCopy } from '@/lib/content';
-export default async function FAQPage({params}:{params:Promise<{locale:Locale}>}){const {locale}=await params; const c=getCopy(locale); return <><section className="page-hero"><div className="container"><div className="eyebrow">{c.faq.eyebrow}</div><h1>{c.faq.title}</h1><p className="lead">{locale==='tr'?'Uluslararası hasta süreci, klinik değerlendirme ve iletişim hakkında sık sorulan sorular.':'Frequently asked questions about the international patient process, clinical assessment and communication.'}</p></div></section><FAQSection locale={locale}/><CTASection locale={locale}/></>}
+import type { Metadata } from 'next';
+import { metaFor } from '@/lib/pageMeta';
+export async function generateMetadata({ params }: { params: Promise<{ locale: 'en' | 'tr' }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/faq'); }
+import { PageHero, FAQSection, CTASection } from '@/components/SiteSections';
+import { JsonLd } from '@/components/JsonLd';
+import { breadcrumbs, faqPage } from '@/lib/seo';
+import { type Locale, getCopy } from '@/lib/content';
+
+export default async function FAQPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params; const c = getCopy(locale);
+  return (
+    <>
+      <JsonLd data={faqPage(c.faq.items as unknown as { q: string; a: string }[])} />
+      <JsonLd data={breadcrumbs(locale, [{ name: c.faq.eyebrow, path: '/faq' }])} />
+      <PageHero eyebrow={c.faq.eyebrow} title={c.faq.title} lead={locale === 'tr' ? 'Uluslararası hasta süreci, klinik değerlendirme ve iletişim hakkında sık sorulan sorular.' : 'Frequently asked questions about the international patient process, clinical assessment and communication.'} />
+      <FAQSection locale={locale} />
+      <CTASection locale={locale} />
+    </>
+  );
+}
