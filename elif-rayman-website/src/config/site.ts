@@ -1,9 +1,9 @@
 export const contactConfig = {
   displayName: 'Elif Rayman',
-  phone: '+905073677190',
-  phoneDisplay: '+90 507 367 71 90',
-  whatsappNumber: '905073677190',
-  email: 'elifrayman@xxx.com',
+  phone: '+905541866066',
+  phoneDisplay: '+90 554 186 60 66',
+  whatsappNumber: '905541866066',
+  email: 'elifrayman@gmail.com',
   city: 'İstanbul',
   country: 'Türkiye',
   linkedin: 'https://www.linkedin.com/in/elif-rayman/',

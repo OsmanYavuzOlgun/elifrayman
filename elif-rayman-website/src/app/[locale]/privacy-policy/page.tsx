@@ -1,2 +1,12 @@
-import { type Locale } from '@/lib/content';
-export default async function PrivacyPage({params}:{params:Promise<{locale:Locale}>}){const {locale}=await params; return <section className="page-hero"><div className="container"><div className="eyebrow">{locale==='tr'?'Gizlilik politikası':'Privacy policy'}</div><h1>{locale==='tr'?'Gizliliğiniz önemlidir.':'Your privacy matters.'}</h1><p className="lead">{locale==='tr'?'Bu geliştirme sürümünde gizlilik ve KVKK/GDPR metinleri yayından önce hukuk danışmanı tarafından gözden geçirilmelidir.':'In this development version, privacy and KVKK/GDPR language should be reviewed by legal counsel before publication.'}</p></div></section>}
+import type { Metadata } from 'next';
+import { LegalPage } from '@/components/LegalPage';
+import { legal } from '@/lib/legal';
+import { pageMetadata } from '@/lib/seo';
+import type { Locale } from '@/lib/content';
+
+type P = { params: Promise<{ locale: Locale }> };
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { locale } = await params; const d = legal[locale].privacy;
+  return pageMetadata({ locale, path: '/privacy-policy', title: d.title, description: d.metaDescription });
+}
+export default async function PrivacyPage({ params }: P) { const { locale } = await params; return <LegalPage doc={legal[locale].privacy} locale={locale} />; }

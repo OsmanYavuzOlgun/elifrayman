@@ -1,5 +1,135 @@
-import Link from 'next/link'; import { ArrowLeft, ArrowUpRight } from 'lucide-react'; import { getCopy, locales, type Locale } from '@/lib/content'; import { imageConfig } from '@/config/site'; import Image from 'next/image';
-const titles={ 'smile-design':['Smile design','Gülüş tasarımı'], 'dental-implants':['Dental implants','Diş implantları'], veneers:['Veneers','Lamina veneer'], 'preventive-care':['Preventive care','Koruyucu bakım'] } as const;
-export async function generateStaticParams(){return locales.flatMap(locale=>Object.keys(titles).map(slug=>({locale,slug})));}
-export default async function TreatmentDetail({params}:{params:Promise<{locale:Locale;slug:string}>}){const {locale,slug}=await params; const c=getCopy(locale); const title=titles[slug as keyof typeof titles]?.[locale==='tr'?1:0] ?? 'Dental treatment'; const treatmentImage=slug==='dental-implants'?imageConfig.implants:slug==='smile-design'||slug==='veneers'?imageConfig.smileDesign:imageConfig.generalDentistry; return <><section className="page-hero"><div className="container"><Link className="text-link" href={`/${locale}/treatments`}><ArrowLeft size={14}/> {c.nav.treatments}</Link><h1>{title}</h1><p className="lead">{locale==='tr'?'Tedavi seçeneklerini anlamak için açık ve genel bilgiler. Uygunluk, klinik değerlendirme sonrasında belirlenir.':'Clear, general information to help you understand your options. Suitability is determined after clinical assessment.'}</p></div></section><section className="section"><div className="container about__grid"><div><Image src={treatmentImage} alt={title} width={1400} height={933}/></div><div className="copy-stack"><div className="eyebrow">{locale==='tr'?'Bilgilendirici içerik':'Educational information'}</div><h2>{locale==='tr'?'Değerlendirme ile başlayan bir süreç.':'A process that begins with assessment.'}</h2><p>{locale==='tr'?'Her tedavi; ağız sağlığınız, beklentileriniz ve klinik bulgularınız birlikte değerlendirilerek ele alınır. Bu sayfadaki bilgiler genel niteliktedir.':'Each treatment is considered in the context of your oral health, expectations and clinical findings. The information on this page is general in nature.'}</p><div className="approach__list"><div><span>{locale==='tr'?'İlk görüşme ve sorular':'Initial conversation and questions'}</span><CheckMark/></div><div><span>{locale==='tr'?'Klinik muayene':'Clinical examination'}</span><CheckMark/></div><div><span>{locale==='tr'?'Kişiye özel planlama':'Individual planning'}</span><CheckMark/></div></div><Link className="btn" href={`/${locale}/contact`}>{c.actions.request}<ArrowUpRight size={16}/></Link></div></div></section></>}
-function CheckMark(){return <span style={{color:'var(--rose)'}}>✓</span>}
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowUpRight, Plus } from 'lucide-react';
+import { PageHero, Title, CTASection } from '@/components/SiteSections';
+import { JsonLd } from '@/components/JsonLd';
+import { getCopy, locales, type Locale } from '@/lib/content';
+import { treatments, treatmentSlugs, type TreatmentSlug } from '@/lib/treatments';
+import { breadcrumbs, faqPage, medicalPage, pageMetadata } from '@/lib/seo';
+
+type Params = { params: Promise<{ locale: Locale; slug: string }> };
+
+export function generateStaticParams() { return locales.flatMap((locale) => treatmentSlugs.map((slug) => ({ locale, slug }))); }
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const t = treatments[locale]?.[slug as TreatmentSlug];
+  if (!t) return {};
+  return pageMetadata({ locale, path: `/treatments/${slug}`, title: t.metaTitle, description: t.metaDescription, type: 'article', absoluteTitle: true });
+}
+
+export default async function TreatmentDetail({ params }: Params) {
+  const { locale, slug } = await params;
+  const t = treatments[locale]?.[slug as TreatmentSlug];
+  if (!t) notFound();
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  const path = `/treatments/${slug}`;
+  const others = treatmentSlugs.filter((s) => s !== slug);
+  const L = tr
+    ? { overview: 'Genel bakış', who: 'Kimler için düşünülebilir?', process: 'Süreç adım adım', after: 'Tedavi sonrası', consider: 'Bilmeniz gerekenler', faq: 'Sık sorulan sorular', more: 'Diğer tedaviler', ask: 'Bu tedavi hakkında sorun', note: 'Bu sayfadaki bilgiler genel ve eğitim amaçlıdır; klinik muayenenin yerini tutmaz. Uygunluk, seans sayısı ve süreler muayene sonrasında belirlenir.' }
+    : { overview: 'Overview', who: 'Who may consider it?', process: 'The process, step by step', after: 'Aftercare', consider: 'Good to know', faq: 'Frequently asked questions', more: 'Other treatments', ask: 'Ask about this treatment', note: 'The information on this page is general and educational; it does not replace a clinical examination. Suitability, number of visits and timelines are decided after an examination.' };
+
+  return (
+    <>
+      <JsonLd data={breadcrumbs(locale, [{ name: c.nav.treatments, path: '/treatments' }, { name: t.title, path }])} />
+      <JsonLd data={medicalPage(locale, path, t.title, t.metaDescription)} />
+      <JsonLd data={faqPage(t.faqs)} />
+
+      <PageHero eyebrow={tr ? 'Tedavi bilgisi' : 'Treatment information'} title={t.title} lead={t.lead}>
+        <Link className="ulink ulink--back" href={`/${locale}/treatments`}><ArrowLeft size={16} /> {c.nav.treatments}</Link>
+      </PageHero>
+
+      <section className="sec sec--tight">
+        <div className="wrap">
+          <dl className="tfacts" data-reveal>
+            {t.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap two">
+          <div className="stack sticky">
+            <div className="kicker" data-reveal><b>01</b><span>{L.overview}</span></div>
+            <Title text={t.title} className="h-xl" />
+            <div className="actions" data-reveal>
+              <Link className="btn btn--gold" href={`/${locale}/contact?topic=${slug}`}><span>{L.ask}</span><ArrowUpRight size={16} /></Link>
+            </div>
+          </div>
+          <div className="prose" data-reveal>
+            {t.overview.map((p, i) => <p key={i} className={i === 0 ? 'big-p' : undefined}>{p}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec sec--alt">
+        <div className="wrap two">
+          <div className="stack">
+            <div className="kicker" data-reveal><b>02</b><span>{L.who}</span></div>
+            <ol className="list">{t.suitableFor.map((s, i) => <li key={s} data-reveal><em>{String(i + 1).padStart(2, '0')}</em><span>{s}</span></li>)}</ol>
+          </div>
+          <div className="stack">
+            <div className="kicker" data-reveal><b>03</b><span>{L.process}</span></div>
+            <ol className="timeline timeline--tight">
+              {t.steps.map((s, i) => (
+                <li key={s.title} data-reveal><span className="num">{String(i + 1).padStart(2, '0')}</span><div><h3>{s.title}</h3><p>{s.body}</p></div></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap cards2">
+          <div className="card" data-reveal>
+            <span className="kicker"><b>04</b><span>{L.after}</span></span>
+            <ul className="ticks">{t.aftercare.map((s) => <li key={s}>{s}</li>)}</ul>
+          </div>
+          <div className="card" data-reveal data-delay="0.1">
+            <span className="kicker"><b>05</b><span>{L.consider}</span></span>
+            <ul className="ticks">{t.considerations.map((s) => <li key={s}>{s}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec sec--alt">
+        <div className="wrap two">
+          <div className="stack sticky">
+            <div className="kicker" data-reveal><b>06</b><span>{L.faq}</span></div>
+            <Title text={tr ? 'Merak edilenler.' : 'Your questions.'} className="h-xl" />
+            <p className="notice" data-reveal>{L.note}</p>
+          </div>
+          <div className="faq">
+            {t.faqs.map((f) => (
+              <details key={f.q} data-reveal>
+                <summary><span>{f.q}</span><Plus size={20} /></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <div className="kicker" data-reveal><span>{L.more}</span></div>
+          <div className="tgrid tgrid--3">
+            {others.map((s, i) => (
+              <Link key={s} className="tcard" href={`/${locale}/treatments/${s}`} data-reveal data-delay={i * 0.06}>
+                <span className="tcard__n">{String(treatmentSlugs.indexOf(s) + 1).padStart(2, '0')}</span>
+                <h3>{treatments[locale][s].title}</h3>
+                <p>{treatments[locale][s].lead}</p>
+                <span className="tcard__more">{c.actions.learn} <ArrowUpRight size={15} /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <CTASection locale={locale} />
+    </>
+  );
+}

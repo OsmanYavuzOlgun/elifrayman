@@ -1,20 +1,355 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, Check, CircleCheck, MapPin } from 'lucide-react';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import { imageConfig, clinicConfig, contactConfig, whatsappUrl } from '@/config/site';
 import { getCopy, type Locale } from '@/lib/content';
+import { properNames } from '@/lib/properNames';
 
-export function Hero({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="hero"><div className="container hero__grid"><div><div className="eyebrow">{c.hero.eyebrow}</div><h1>{c.hero.title}</h1><p className="lead">{c.hero.text}</p><div className="hero__actions"><Link className="btn" href={`/${locale}/contact`}>{c.actions.request}<ArrowUpRight size={16}/></Link><Link className="btn btn--outline" href={`/${locale}/treatments`}>{c.actions.explore}</Link></div><div className="hero__note">{c.hero.note}</div></div><div className="hero__media"><Image src={imageConfig.hero} alt={locale==='tr'?'Diş Hekimi Elif Rayman pembe klinik üniformasıyla':'Dentist Elif Rayman in a pink clinical uniform'} width={854} height={1280} priority/><div className="hero__caption"><span>01</span>{locale==='tr'?'Kişisel yaklaşım':'A personal approach'}</div></div></div></section>; }
-export function InfoStrip({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="strip"><div className="container strip__grid">{c.strip.map((item,i)=><div className="strip__item" key={item}><CircleCheck size={18}/><span>{item}</span></div>)}</div></section>; }
-export function AboutSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section"><div className="container about__grid"><div className="editorial-image"><Image src={imageConfig.portrait} alt={locale==='tr'?'Diş Hekimi Elif Rayman beyaz önlüğüyle':'Dentist Elif Rayman in a white coat'} width={854} height={1280}/><div className="editorial-image__label">ELIF RAYMAN / DENTIST</div></div><div className="copy-stack"><div className="eyebrow">{c.about.eyebrow}</div><h2>{c.about.title}</h2><p>{c.about.text}</p><p>{c.about.philosophy}</p><Link className="text-link" href={`/${locale}/about`}>{c.about.link} <ArrowUpRight size={14}/></Link></div></div></section>; }
-export function TreatmentsSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section section--sand"><div className="container"><div className="section-head"><div><div className="eyebrow">{c.treatments.eyebrow}</div><h2>{c.treatments.title}</h2><p className="lead">{c.treatments.text}</p></div><Link className="text-link" href={`/${locale}/treatments`}>{c.actions.explore}</Link></div><div className="treatment-grid">{c.treatments.list.map((item,i)=><Link className="treatment-card" href={`/${locale}/treatments/${['smile-design','dental-implants','veneers','preventive-care'][i]}`} key={item.title}><Image src={item.image} alt={item.title} width={854} height={1280}/><div className="treatment-card__body"><h3>{item.title}</h3><p>{item.body}</p><span className="text-link">{c.actions.learn} <ArrowUpRight size={14}/></span></div></Link>)}</div></div></section>; }
-export function ApproachSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section"><div className="container approach__grid"><div className="approach__media"><Image src={imageConfig.clinicalTreatment} alt={locale==='tr'?'Temsili klinik diş tedavisi':'Illustrative clinical dental treatment'} width={1400} height={2100}/></div><div className="copy-stack"><div className="eyebrow">{c.approach.eyebrow}</div><h2>{c.approach.title}</h2><p>{c.approach.text}</p><div className="approach__list">{c.approach.points.map((point)=><div key={point}><span>{point}</span><Check size={16}/></div>)}</div></div></div></section>; }
-export function TourismSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section section--dark tourism"><div className="container"><div className="tourism__intro"><div><div className="eyebrow">{c.tourism.eyebrow}</div><Image className="tourism__image" src={imageConfig.tourism} alt={locale==='tr'?"İstanbul'da Ortaköy Camii ve Boğaz Köprüsü":"Ortaköy Mosque and the Bosphorus Bridge in İstanbul"} width={1600} height={2400}/></div><div><h2>{c.tourism.title}</h2><p className="lead">{c.tourism.text}</p></div></div><div className="steps">{c.tourism.items.map(item=><div className="step" key={item.n}><span className="step__number">{item.n}</span><h3>{item.title}</h3><p>{item.body}</p></div>)}</div><div style={{marginTop:'2.5rem'}}><Link className="btn btn--outline" href={`/${locale}/dental-tourism`}>{c.actions.learn}</Link></div></div></section>; }
-export function JourneySection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section journey"><div className="container journey__grid"><div className="copy-stack"><div className="eyebrow">{c.journey.eyebrow}</div><h2>{c.journey.title}</h2><p className="lead">{c.journey.text}</p><Image className="journey__image" src={imageConfig.treatmentPlanning} alt={locale==='tr'?'Temsili hasta tedavi planlama görüşmesi':'Illustrative patient treatment planning conversation'} width={1400} height={933}/><Link className="btn btn--outline" href={`/${locale}/patient-journey`}>{c.actions.learn}</Link></div><div className="journey__steps">{c.journey.steps.map(step=><div className="journey__step" key={step.n}><strong>{step.n}</strong><h3>{step.title}</h3><p>{step.body}</p></div>)}</div></div></section>; }
-export function ClinicSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section section--sand"><div className="container clinic__grid"><div className="clinic__media"><Image src={imageConfig.clinic} alt={locale==='tr'?"Vividenta Dental Kliniği'nin İstanbul Suadiye'deki resepsiyon ve karşılama alanı":"Reception area of Vividenta Dental Clinic in Suadiye, İstanbul"} width={1536} height={1024}/></div><div className="copy-stack"><div className="eyebrow">{c.clinic.eyebrow}</div><h2>{c.clinic.title}</h2><p>{c.clinic.text}</p><div className="clinic__meta"><strong>{clinicConfig.name}</strong><span><MapPin size={15}/> {c.clinic.location}</span><span>{c.clinic.address}</span></div><p className="notice">{c.clinic.verified}</p><div className="hero__actions"><Link className="btn" href={`/${locale}/clinic`}>{c.actions.clinic}</Link><a className="btn btn--outline" href={clinicConfig.mapUrl} target="_blank" rel="noreferrer">{c.actions.directions}</a></div></div></div></section>; }
-export function EducationSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section"><div className="container education__grid"><div className="education__image"><Image src={imageConfig.oralHealthcare} alt={locale==='tr'?'Ağız bakımı için diş ipi, diş macunu ve diş fırçaları':'Dental floss, toothpaste and toothbrushes for oral healthcare'} width={1400} height={775}/><Image src={imageConfig.dailyOralHygiene} alt={locale==='tr'?'Temiz bir yüzeyde diş fırçaları ve diş macunu':'Toothbrushes and toothpaste on a clean surface'} width={1200} height={800}/></div><div className="copy-stack"><div className="eyebrow">{c.education.eyebrow}</div><h2>{c.education.title}</h2><p>{c.education.text}</p><Link className="text-link" href={`/${locale}/patient-information`}>{c.education.link} <ArrowUpRight size={14}/></Link></div></div></section>; }
-export function SupportSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section section--sand"><div className="container support__grid"><div className="copy-stack"><div className="eyebrow">{c.support.eyebrow}</div><h2>{c.support.title}</h2><p>{c.support.text}</p><Image className="support__image" src={imageConfig.consultation} alt={locale==='tr'?'Diş modeli ile temsili dental konsültasyon':'Illustrative dental consultation with a model'} width={1400} height={933}/></div><div className="support-list">{c.support.items.map(item=><div key={item}><Check size={18}/>{item}</div>)}</div></div></section>; }
-export function FAQSection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section"><div className="container"><div className="section-head"><div><div className="eyebrow">{c.faq.eyebrow}</div><h2>{c.faq.title}</h2></div><Link className="text-link" href={`/${locale}/faq`}>{c.actions.learn}</Link></div><div className="faq-list">{c.faq.items.map(item=><details className="faq-item" key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div></div></section>; }
-export function CTASection({ locale }: { locale: Locale }) { const c=getCopy(locale); return <section className="section cta"><div className="container cta__inner"><div><div className="eyebrow">{c.cta.eyebrow}</div><h2>{c.cta.title}</h2><p className="lead">{c.cta.text}</p></div><div className="hero__actions"><Link className="btn" href={`/${locale}/contact`}>{c.actions.request}</Link><a className="btn btn--outline" href={whatsappUrl(locale)} target="_blank" rel="noreferrer">WhatsApp</a></div></div></section>; }
+/**
+ * Background-removed portraits (generated locally from the supplied photos), upscaled 2x with
+ * lanczos + light sharpening for retina. Served as-is (unoptimized) to avoid a second lossy pass.
+ */
+const cut = {
+  smile: { src: '/images/doctor/cutout/white-coat-portrait@2x.webp', w: 1590, h: 2020 },
+  coat: { src: '/images/doctor/cutout/clinical-treatment-02@2x.webp', w: 1456, h: 1794 },
+  model: { src: '/images/doctor/cutout/oral-health@2x.webp', w: 1496, h: 2026 },
+};
+const slugs = ['smile-design', 'dental-implants', 'veneers', 'preventive-care'];
 
-export function HomeSections({ locale }: { locale: Locale }) { return <><Hero locale={locale}/><InfoStrip locale={locale}/><AboutSection locale={locale}/><TreatmentsSection locale={locale}/><ApproachSection locale={locale}/><TourismSection locale={locale}/><JourneySection locale={locale}/><ClinicSection locale={locale}/><SupportSection locale={locale}/><EducationSection locale={locale}/><FAQSection locale={locale}/><CTASection locale={locale}/></>; }
+/* ---------- typographic helpers ---------- */
+
+/** Each word sits in a mask and slides up on reveal; the last word is set in gold italic. */
+export function Title({ text, as: Tag = 'h2', className, delay }: { text: string; as?: 'h1' | 'h2' | 'h3'; className?: string; delay?: number }) {
+  const words = text.split(' ');
+  return (
+    <Tag className={className} data-lines data-delay={delay} aria-label={text}>
+      {words.map((w, i) => <Fragment key={i}><span className="ln" aria-hidden="true"><span>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}
+    </Tag>
+  );
+}
+
+function Kicker({ children, n }: { children: React.ReactNode; n?: string }) {
+  return <div className="kicker" data-reveal>{n && <b>{n}</b>}<span>{properNames(children)}</span></div>;
+}
+
+function Portrait({ img, alt, priority, className }: { img: { src: string; w: number; h: number }; alt: string; priority?: boolean; className?: string }) {
+  return (
+    <div className={`portrait ${className ?? ''}`}>
+      <div className="portrait__halo" aria-hidden="true" />
+      <Image src={img.src} alt={alt} width={img.w} height={img.h} priority={priority} unoptimized />
+    </div>
+  );
+}
+
+/* ---------- sections ---------- */
+
+export function Hero({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  const [l1, l2] = tr ? ['Gülüşünüz.', 'Yolculuğunuz.'] : ['Your smile.', 'Your journey.'];
+  return (
+    <section className="hx">
+      <div className="hx__figure">
+        <div className="hx__halo" aria-hidden="true" />
+        <Image src={cut.coat.src} alt={tr ? 'Diş Hekimi Elif Rayman beyaz önlüğüyle' : 'Dentist Elif Rayman in a white coat'} width={cut.coat.w} height={cut.coat.h} priority unoptimized />
+      </div>
+      <div className="hx__head">
+        <Kicker>{c.hero.eyebrow}</Kicker>
+        <div className="hx__name" aria-hidden="true" lang="tr"><span>Elif</span><span>Rayman</span></div>
+      </div>
+      <div className="hx__copy">
+        <h1 className="hx__title" data-lines data-delay="0.75" aria-label={`${l1} ${l2}`}>
+          <span className="ln" aria-hidden="true"><span>{l1}</span></span>{' '}
+          <span className="ln" aria-hidden="true"><span><i>{l2}</i></span></span>
+        </h1>
+        <p data-reveal data-delay="0.95">{c.hero.text}</p>
+        <div className="actions" data-reveal data-delay="1.05">
+          <Link className="btn btn--gold" href={`/${locale}/contact`}><span>{c.actions.request}</span><ArrowUpRight size={16} /></Link>
+          <Link className="btn btn--ghost" href={`/${locale}/treatments`}><span>{c.actions.explore}</span></Link>
+        </div>
+        <small data-reveal data-delay="1.15">{properNames(c.hero.note)}</small>
+      </div>
+    </section>
+  );
+}
+
+export function InfoStrip({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  return (
+    <section className="strip">
+      <div className="wrap strip__grid">
+        {c.strip.map((item, i) => <div key={item} data-reveal data-delay={i * 0.06}><b>{String(i + 1).padStart(2, '0')}</b><span>{item}</span></div>)}
+      </div>
+    </section>
+  );
+}
+
+export function AboutSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  return (
+    <section className="sec">
+      <div className="wrap two two--media">
+        <Portrait img={cut.smile} alt={tr ? 'Elif Rayman diş ipi ile ağız bakımını anlatıyor' : 'Elif Rayman explaining oral hygiene with dental floss'} />
+        <div className="stack">
+          <Kicker n="01">{c.about.eyebrow}</Kicker>
+          <Title text={c.about.title} className="h-xl" />
+          <p className="big-p" data-reveal>{c.about.text}</p>
+          <p data-reveal>{c.about.philosophy}</p>
+          <div className="facts" data-reveal>
+            <div><strong>2017–2022</strong><small>{properNames(tr ? 'Kırıkkale Üniversitesi' : 'Kırıkkale University')}</small></div>
+            <div><strong>{contactConfig.city}</strong><small>{properNames(contactConfig.country)}</small></div>
+            <div><strong>EN · TR</strong><small>{tr ? 'Uluslararası hasta iletişimi' : 'International patient communication'}</small></div>
+          </div>
+          <Link className="ulink" href={`/${locale}/about`}>{c.about.link} <ArrowUpRight size={16} /></Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TreatmentsSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  return (
+    <section className="sec sec--alt">
+      <div className="wrap">
+        <div className="head">
+          <div>
+            <Kicker n="02">{c.treatments.eyebrow}</Kicker>
+            <Title text={c.treatments.title} className="h-xl" />
+          </div>
+          <div className="head__side" data-reveal>
+            <p className="lead">{c.treatments.text}</p>
+            <Link className="ulink" href={`/${locale}/treatments`}>{c.actions.explore} <ArrowUpRight size={16} /></Link>
+          </div>
+        </div>
+        <div className="tgrid">
+          {c.treatments.list.map((item, i) => (
+            <Link className="tcard" href={`/${locale}/treatments/${slugs[i]}`} key={item.title} data-reveal data-delay={i * 0.07}>
+              <span className="tcard__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+              <span className="tcard__more">{c.actions.learn} <ArrowUpRight size={15} /></span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ApproachSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  return (
+    <section className="sec">
+      <div className="wrap two two--media">
+        <div className="photo" data-reveal><Image src="/images/doctor/elif-rayman-clinical-treatment-01.jpg" alt={tr ? 'Elif Rayman klinik tedavi sırasında' : 'Elif Rayman during a clinical treatment'} width={854} height={1280} sizes="(max-width: 900px) 90vw, 40vw" /></div>
+        <div className="stack">
+          <Kicker n="03">{c.approach.eyebrow}</Kicker>
+          <Title text={c.approach.title} className="h-xl" />
+          <p className="lead" data-reveal>{c.approach.text}</p>
+          <ol className="list">
+            {c.approach.points.map((p, i) => <li key={p} data-reveal data-delay={i * 0.06}><em>{String(i + 1).padStart(2, '0')}</em><span>{p}</span></li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function TourismSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  return (
+    <section className="sec sec--alt">
+      <div className="wrap">
+        <div className="banner" data-reveal>
+          <Image src={imageConfig.tourism} alt={tr ? "İstanbul'da Ortaköy Camii ve Boğaz Köprüsü" : 'Ortaköy Mosque and the Bosphorus Bridge in İstanbul'} fill sizes="(max-width: 1440px) 94vw, 1360px" />
+          <div className="banner__veil" />
+          <div className="banner__text">
+            <div className="kicker"><b>04</b><span>{c.tourism.eyebrow}</span></div>
+            <Title text={c.tourism.title} className="h-xl" />
+          </div>
+        </div>
+        <p className="lead tour__lead" data-reveal>{c.tourism.text}</p>
+        <div className="steps3">
+          {c.tourism.items.map((s, i) => (
+            <div key={s.n} data-reveal data-delay={i * 0.08}>
+              <span className="num">{s.n}</span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          ))}
+        </div>
+        <Link className="btn btn--ghost" href={`/${locale}/dental-tourism`}><span>{c.actions.learn}</span><ArrowUpRight size={16} /></Link>
+      </div>
+    </section>
+  );
+}
+
+export function JourneySection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  return (
+    <section className="sec">
+      <div className="wrap two">
+        <div className="stack sticky">
+          <Kicker n="05">{c.journey.eyebrow}</Kicker>
+          <Title text={c.journey.title} className="h-xl" />
+          <p className="lead" data-reveal>{c.journey.text}</p>
+          <Link className="ulink" href={`/${locale}/patient-journey`}>{c.actions.learn} <ArrowUpRight size={16} /></Link>
+        </div>
+        <ol className="timeline">
+          {c.journey.steps.map((s) => (
+            <li key={s.n} data-reveal>
+              <span className="num">{s.n}</span>
+              <div><h3>{s.title}</h3><p>{s.body}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export function ClinicSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  return (
+    <section className="sec sec--alt">
+      <div className="wrap">
+        <div className="head">
+          <div>
+            <Kicker n="06">{c.clinic.eyebrow}</Kicker>
+            <Title text={c.clinic.title} className="h-xl" />
+          </div>
+        </div>
+        <div className="clinic">
+          <div className="clinic__img" data-reveal><Image src={imageConfig.clinic} alt={tr ? "Vividenta Dental Kliniği'nin İstanbul Suadiye'deki resepsiyon ve karşılama alanı" : 'Reception area of Vividenta Dental Clinic in Suadiye, İstanbul'} fill sizes="(max-width: 900px) 94vw, 56vw" /></div>
+          <div className="clinic__card" data-reveal data-delay="0.1">
+            <div className="clinic__top"><span>{clinicConfig.name}</span><span>{tr ? `Kuruluş ${clinicConfig.foundedYear}` : `Est. ${clinicConfig.foundedYear}`}</span></div>
+            <p>{c.clinic.text}</p>
+            <dl>
+              <div><dt>{tr ? 'Konum' : 'Location'}</dt><dd>{c.clinic.location}</dd></div>
+              <div><dt>{tr ? 'Adres' : 'Address'}</dt><dd>{c.clinic.address}</dd></div>
+            </dl>
+            <div className="actions">
+              <Link className="btn btn--gold" href={`/${locale}/clinic`}><span>{c.actions.clinic}</span></Link>
+              <a className="btn btn--ghost" href={clinicConfig.mapUrl} target="_blank" rel="noreferrer"><span>{c.actions.directions}</span><ArrowUpRight size={16} /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function SupportSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  return (
+    <section className="sec">
+      <div className="wrap two">
+        <div className="stack">
+          <Kicker>{c.support.eyebrow}</Kicker>
+          <Title text={c.support.title} className="h-xl" />
+          <p className="lead" data-reveal>{c.support.text}</p>
+        </div>
+        <ol className="list list--lg">
+          {c.support.items.map((it, i) => <li key={it} data-reveal data-delay={i * 0.06}><em>{String(i + 1).padStart(2, '0')}</em><span>{it}</span></li>)}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+export function EducationSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  const tr = locale === 'tr';
+  return (
+    <section className="sec sec--alt">
+      <div className="wrap two two--media two--flip">
+        <div className="stack">
+          <Kicker>{c.education.eyebrow}</Kicker>
+          <Title text={c.education.title} className="h-xl" />
+          <p className="lead" data-reveal>{c.education.text}</p>
+          <Link className="ulink" href={`/${locale}/patient-information`}>{c.education.link} <ArrowUpRight size={16} /></Link>
+        </div>
+        <Portrait img={cut.model} alt={tr ? 'Elif Rayman diş modeli ile ağız ve diş yapısını anlatıyor' : 'Elif Rayman explaining dental anatomy with a model'} />
+      </div>
+    </section>
+  );
+}
+
+export function FAQSection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  return (
+    <section className="sec">
+      <div className="wrap two">
+        <div className="stack sticky">
+          <Kicker>{c.faq.eyebrow}</Kicker>
+          <Title text={c.faq.title} className="h-xl" />
+          <Link className="ulink" href={`/${locale}/faq`}>{c.actions.learn} <ArrowUpRight size={16} /></Link>
+        </div>
+        <div className="faq">
+          {c.faq.items.map((it, i) => (
+            <details key={it.q} data-reveal data-delay={i * 0.05}>
+              <summary><span>{it.q}</span><Plus size={20} /></summary>
+              <p>{it.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function CTASection({ locale }: { locale: Locale }) {
+  const c = getCopy(locale);
+  return (
+    <section className="cta">
+      <div className="wrap cta__inner">
+        <Kicker>{c.cta.eyebrow}</Kicker>
+        <Title text={c.cta.title} className="h-xxl" />
+        <p className="lead" data-reveal>{c.cta.text}</p>
+        <div className="actions actions--center" data-reveal>
+          <Link className="btn btn--gold" href={`/${locale}/contact`}><span>{c.actions.request}</span><ArrowUpRight size={16} /></Link>
+          <a className="btn btn--ghost" href={whatsappUrl(locale)} target="_blank" rel="noreferrer"><span>WhatsApp</span><ArrowUpRight size={16} /></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Generic inner-page hero. */
+export function PageHero({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead?: string; children?: React.ReactNode }) {
+  return (
+    <section className="ph">
+      <div className="wrap">
+        {children}
+        <Kicker>{eyebrow}</Kicker>
+        <Title as="h1" text={title} className="h-xxl" />
+        {lead && <p className="lead ph__lead" data-reveal data-delay="0.15">{lead}</p>}
+      </div>
+    </section>
+  );
+}
+
+export function HomeSections({ locale }: { locale: Locale }) {
+  return (
+    <>
+      <Hero locale={locale} />
+      <InfoStrip locale={locale} />
+      <AboutSection locale={locale} />
+      <TreatmentsSection locale={locale} />
+      <ApproachSection locale={locale} />
+      <TourismSection locale={locale} />
+      <JourneySection locale={locale} />
+      <ClinicSection locale={locale} />
+      <SupportSection locale={locale} />
+      <EducationSection locale={locale} />
+      <FAQSection locale={locale} />
+      <CTASection locale={locale} />
+    </>
+  );
+}

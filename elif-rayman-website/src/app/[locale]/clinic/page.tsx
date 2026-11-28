@@ -1,2 +1,41 @@
-import { ClinicSection, CTASection } from '@/components/SiteSections'; import { type Locale, getCopy } from '@/lib/content'; import { clinicConfig } from '@/config/site';
-export default async function ClinicPage({params}:{params:Promise<{locale:Locale}>}){const {locale}=await params; const c=getCopy(locale); return <><section className="page-hero"><div className="container"><div className="eyebrow">{c.clinic.eyebrow}</div><h1>{c.clinic.title}</h1><p className="lead">{c.clinic.text}</p></div></section><ClinicSection locale={locale}/><section className="section"><div className="container simple-grid"><div><strong>{locale==='tr'?'Klinik bilgileri':'Clinic information'}</strong><h3 style={{marginTop:'1rem'}}>{clinicConfig.name}</h3><p>{c.clinic.address}</p></div><div><strong>{locale==='tr'?'Uluslararası sağlık turizmi':'International health tourism'}</strong><h3 style={{marginTop:'1rem'}}>{locale==='tr'?'Yetki belgesi bilgisi':'Authorization information'}</h3><p>{locale==='tr'?'Klinikte uluslararası sağlık turizmi yetkisi olduğu proje sahibi tarafından bildirilmiştir. Belge ve kapsamı yayından önce doğrulanmalıdır.':'The project owner reports that the clinic has international health tourism authorization. The certificate and scope must be verified before publication.'}</p></div><div><strong>{locale==='tr'?'İletişim':'Contact the clinic'}</strong><h3 style={{marginTop:'1rem'}}>{clinicConfig.phoneDisplay}</h3><p>{clinicConfig.email}</p></div></div></section><CTASection locale={locale}/></>}
+import type { Metadata } from 'next';
+import { PageHero, ClinicSection, CTASection, Title } from '@/components/SiteSections';
+import { MapEmbed } from '@/components/MapEmbed';
+import { JsonLd } from '@/components/JsonLd';
+import { metaFor } from '@/lib/pageMeta';
+import { breadcrumbs } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/clinic'); }
+import { type Locale, getCopy } from '@/lib/content';
+import { clinicConfig } from '@/config/site';
+
+export default async function ClinicPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params; const c = getCopy(locale); const tr = locale === 'tr';
+  const cards = [
+    { k: tr ? 'Klinik bilgileri' : 'Clinic information', h: clinicConfig.name, p: c.clinic.address },
+    { k: tr ? 'Ziyaret' : 'Visiting', h: tr ? 'Randevu ile' : 'By appointment', p: tr ? 'Ziyaretinizi önceden planlayabilmemiz için gelmeden önce WhatsApp, telefon veya e-posta ile iletişime geçin.' : 'Please get in touch by WhatsApp, phone or email before you come, so your visit can be planned in advance.' },
+    { k: tr ? 'İletişim' : 'Contact the clinic', h: clinicConfig.phoneDisplay, p: clinicConfig.email, href: `tel:${clinicConfig.phone}` },
+  ];
+  return (
+    <>
+      <JsonLd data={breadcrumbs(locale, [{ name: c.nav.clinic, path: '/clinic' }])} />
+      <PageHero eyebrow={c.clinic.eyebrow} title={c.clinic.title} lead={c.clinic.text} />
+      <ClinicSection locale={locale} />
+      <section className="sec sec--line">
+        <div className="wrap cards3">
+          {cards.map((x, i) => <div className="card" key={x.k} data-reveal data-delay={i * 0.1}><span className="kicker"><span>{x.k}</span></span><h3>{x.href ? <a href={x.href}>{x.h}</a> : x.h}</h3><p>{x.p}</p></div>)}
+        </div>
+      </section>
+      <section className="sec sec--alt">
+        <div className="wrap">
+          <div className="head"><div>
+            <div className="kicker" data-reveal><span>{tr ? 'Konum' : 'Location'}</span></div>
+            <Title text={tr ? 'Bağdat Caddesi, Suadiye.' : 'Bağdat Caddesi, Suadiye.'} className="h-xl" />
+          </div></div>
+          <MapEmbed locale={locale} />
+        </div>
+      </section>
+      <CTASection locale={locale} />
+    </>
+  );
+}

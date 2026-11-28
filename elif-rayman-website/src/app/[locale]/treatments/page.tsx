@@ -1,2 +1,27 @@
-import Link from 'next/link'; import { ArrowUpRight } from 'lucide-react'; import { TreatmentsSection } from '@/components/SiteSections'; import { getCopy, type Locale } from '@/lib/content';
-export default async function TreatmentsPage({ params }: { params: Promise<{ locale: Locale }> }) { const {locale}=await params; const c=getCopy(locale); const items=c.treatments.list.map((item,i)=>({item,slug:['smile-design','dental-implants','veneers','preventive-care'][i]})); return <><section className="page-hero"><div className="container"><div className="eyebrow">{c.treatments.eyebrow}</div><h1>{locale==='tr'?'Diş tedavileri hakkında net bilgiler.':'Clear information about dental treatments.'}</h1><p className="lead">{c.treatments.text}</p></div></section><section className="section"><div className="container"><div className="treatment-grid">{items.map(({item,slug})=><Link className="treatment-card" href={`/${locale}/treatments/${slug}`} key={slug}><div className="treatment-card__body"><div className="eyebrow">{locale==='tr'?'Tedavi bilgisi':'Treatment information'}</div><h3 style={{marginTop:'1rem'}}>{item.title}</h3><p>{item.body}</p><span className="text-link">{c.actions.learn}<ArrowUpRight size={14}/></span></div></Link>)}</div></div></section><TreatmentsSection locale={locale}/></>; }
+import type { Metadata } from 'next';
+import { metaFor } from '@/lib/pageMeta';
+export async function generateMetadata({ params }: { params: Promise<{ locale: 'en' | 'tr' }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/treatments'); }
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { PageHero, CTASection } from '@/components/SiteSections';
+import { getCopy, type Locale } from '@/lib/content';
+
+export default async function TreatmentsPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params; const c = getCopy(locale); const tr = locale === 'tr';
+  const slugs = ['smile-design', 'dental-implants', 'veneers', 'preventive-care'];
+  return (
+    <>
+      <PageHero eyebrow={c.treatments.eyebrow} title={tr ? 'Diş tedavileri hakkında net bilgiler.' : 'Clear information about dental treatments.'} lead={c.treatments.text} />
+      <section className="sec sec--tight">
+        <div className="wrap idx">
+          {c.treatments.list.map((item, i) => (
+            <Link className="idx__row" href={`/${locale}/treatments/${slugs[i]}`} key={slugs[i]} data-reveal data-delay={i * 0.06} data-cursor={c.actions.learn}>
+              <em>{String(i + 1).padStart(2, '0')}</em><h3>{item.title}</h3><p>{item.body}</p><ArrowUpRight size={28} />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <CTASection locale={locale} />
+    </>
+  );
+}
