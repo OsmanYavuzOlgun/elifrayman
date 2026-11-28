@@ -21,7 +21,7 @@ export const legal: Record<'en' | 'tr', { privacy: LegalDoc; cookies: LegalDoc }
           heading: "1. Data controller",
           body: [
             "The data controller for the personal data processed through this website is Dt. Elif Rayman, dentist.",
-            "Correspondence address: Suadiye Mahallesi, Bağdat Caddesi 404, Mehmet Dural Apt. No:5, 34740 Kadıköy/İstanbul, Türkiye (the address of Vividenta Dental Clinic, where Dt. Elif Rayman practises). Email: elifrayman@gmail.com. Phone and WhatsApp: +90 507 367 71 90. Website: www.elifrayman.com.",
+            "Correspondence address: Suadiye Mahallesi, Bağdat Caddesi 404, Mehmet Dural Apt. No:5, 34740 Kadıköy/İstanbul, Türkiye (the address of Vividenta Dental Clinic, where Dt. Elif Rayman practises). Email: elifrayman@gmail.com. Phone and WhatsApp: +90 554 186 60 66. Website: www.elifrayman.com.",
             "Vividenta Dental Clinic is a separate entity. If you become a patient at the clinic, the processing carried out by the clinic itself (for example appointment management, patient records and invoicing) is governed by the clinic's own privacy notices.",
           ],
         },
@@ -224,7 +224,7 @@ export const legal: Record<'en' | 'tr', { privacy: LegalDoc; cookies: LegalDoc }
           heading: "1. Veri sorumlusu",
           body: [
             "Bu internet sitesi aracılığıyla işlenen kişisel verilerin veri sorumlusu diş hekimi Dt. Elif Rayman'dır.",
-            "Yazışma adresi: Suadiye Mahallesi, Bağdat Caddesi 404, Mehmet Dural Apt. No:5, 34740 Kadıköy/İstanbul, Türkiye (Dt. Elif Rayman'ın mesleğini icra ettiği Vividenta Dental Clinic'in adresi). E-posta: elifrayman@gmail.com. Telefon ve WhatsApp: +90 507 367 71 90. İnternet sitesi: www.elifrayman.com.",
+            "Yazışma adresi: Suadiye Mahallesi, Bağdat Caddesi 404, Mehmet Dural Apt. No:5, 34740 Kadıköy/İstanbul, Türkiye (Dt. Elif Rayman'ın mesleğini icra ettiği Vividenta Dental Clinic'in adresi). E-posta: elifrayman@gmail.com. Telefon ve WhatsApp: +90 554 186 60 66. İnternet sitesi: www.elifrayman.com.",
             "Vividenta Dental Clinic ayrı bir kuruluştur. Klinikte hasta olmanız hâlinde, kliniğin kendi yürüttüğü veri işleme faaliyetleri (örneğin randevu yönetimi, hasta kayıtları ve faturalandırma) kliniğin kendi aydınlatma metinlerine tabidir.",
           ],
         },
