@@ -18,7 +18,7 @@ export function Header({ locale }: { locale: Locale }) {
   const tr = locale === 'tr';
   const other = locale === 'en' ? 'tr' : 'en';
   const switchHref = pathname.startsWith(`/${locale}`) ? `/${other}${pathname.slice(3)}` : `/${other}`;
-  const links: [string, string][] = [['', c.nav.home], ['/about', c.nav.about], ['/treatments', c.nav.treatments], ['/dental-tourism', c.nav.tourism], ['/clinic', c.nav.clinic], ['/patient-journey', c.nav.journey], ['/contact', c.nav.contact]];
+  const links: [string, string][] = [['', c.nav.home], ['/about', c.nav.about], ['/treatments', c.nav.treatments], ['/results', tr ? 'Önce & Sonra' : 'Before & After'], ['/dental-tourism', c.nav.tourism], ['/clinic', c.nav.clinic], ['/patient-journey', c.nav.journey], ['/contact', c.nav.contact]];
 
   useEffect(() => { setOpen(false); }, [pathname]);
   // The mobile dock opens/closes this menu; opening WhatsApp closes it.

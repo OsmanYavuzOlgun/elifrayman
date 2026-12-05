@@ -10,6 +10,7 @@ const pages: { path: string; priority: number; freq: 'weekly' | 'monthly' | 'yea
   { path: '/treatments/dental-implants', priority: 0.8, freq: 'monthly' },
   { path: '/treatments/veneers', priority: 0.8, freq: 'monthly' },
   { path: '/treatments/preventive-care', priority: 0.8, freq: 'monthly' },
+  { path: '/results', priority: 0.8, freq: 'monthly' },
   { path: '/dental-tourism', priority: 0.8, freq: 'monthly' },
   { path: '/patient-journey', priority: 0.6, freq: 'monthly' },
   { path: '/clinic', priority: 0.7, freq: 'monthly' },

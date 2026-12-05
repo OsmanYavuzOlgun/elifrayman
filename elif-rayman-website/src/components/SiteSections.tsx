@@ -5,6 +5,8 @@ import { ArrowUpRight, Plus } from 'lucide-react';
 import { imageConfig, clinicConfig, contactConfig, whatsappUrl } from '@/config/site';
 import { getCopy, type Locale } from '@/lib/content';
 import { properNames } from '@/lib/properNames';
+import { ResultsShowcase } from '@/components/Results';
+import { resultsCopy } from '@/lib/results';
 
 /**
  * Background-removed portraits (generated locally from the supplied photos), upscaled 2x with
@@ -134,6 +136,27 @@ export function TreatmentsSection({ locale }: { locale: Locale }) {
             </Link>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+export function ResultsSection({ locale }: { locale: Locale }) {
+  const t = resultsCopy[locale];
+  return (
+    <section className="sec sec--results">
+      <div className="wrap">
+        <div className="head">
+          <div>
+            <Kicker>{t.eyebrow}</Kicker>
+            <Title text={t.homeTitle} className="h-xl" />
+          </div>
+          <div className="head__side" data-reveal>
+            <p className="lead">{t.homeText}</p>
+            <Link className="ulink" href={`/${locale}/results`}>{t.seeAll} <ArrowUpRight size={16} /></Link>
+          </div>
+        </div>
+        <ResultsShowcase locale={locale} />
       </div>
     </section>
   );
@@ -342,6 +365,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
       <InfoStrip locale={locale} />
       <AboutSection locale={locale} />
       <TreatmentsSection locale={locale} />
+      <ResultsSection locale={locale} />
       <ApproachSection locale={locale} />
       <TourismSection locale={locale} />
       <JourneySection locale={locale} />

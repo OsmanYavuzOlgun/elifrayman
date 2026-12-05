@@ -18,6 +18,7 @@ export function Footer({ locale }: { locale: Locale }) {
             <h3>{c.footer.explore}</h3>
             <Link href={`/${locale}/about`}>{c.nav.about}</Link>
             <Link href={`/${locale}/treatments`}>{c.nav.treatments}</Link>
+            <Link href={`/${locale}/results`}>{tr ? 'Önce & Sonra' : 'Before & After'}</Link>
             <Link href={`/${locale}/dental-tourism`}>{c.nav.tourism}</Link>
             <Link href={`/${locale}/clinic`}>{c.nav.clinic}</Link>
             <Link href={`/${locale}/blog`}>{c.nav.blog}</Link>

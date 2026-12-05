@@ -7,6 +7,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { getCopy, locales, type Locale } from '@/lib/content';
 import { treatments, treatmentSlugs, type TreatmentSlug } from '@/lib/treatments';
 import { breadcrumbs, faqPage, medicalPage, pageMetadata } from '@/lib/seo';
+import { ResultCard } from '@/components/Results';
+import { casesFor, resultsCopy } from '@/lib/results';
 
 type Params = { params: Promise<{ locale: Locale; slug: string }> };
 
@@ -28,6 +30,8 @@ export default async function TreatmentDetail({ params }: Params) {
   const tr = locale === 'tr';
   const path = `/treatments/${slug}`;
   const others = treatmentSlugs.filter((s) => s !== slug);
+  const cases = casesFor(slug as TreatmentSlug, 2);
+  const R = resultsCopy[locale];
   const L = tr
     ? { overview: 'Genel bakış', who: 'Kimler için düşünülebilir?', process: 'Süreç adım adım', after: 'Tedavi sonrası', consider: 'Bilmeniz gerekenler', faq: 'Sık sorulan sorular', more: 'Diğer tedaviler', ask: 'Bu tedavi hakkında sorun', note: 'Bu sayfadaki bilgiler genel ve eğitim amaçlıdır; klinik muayenenin yerini tutmaz. Uygunluk, seans sayısı ve süreler muayene sonrasında belirlenir.' }
     : { overview: 'Overview', who: 'Who may consider it?', process: 'The process, step by step', after: 'Aftercare', consider: 'Good to know', faq: 'Frequently asked questions', more: 'Other treatments', ask: 'Ask about this treatment', note: 'The information on this page is general and educational; it does not replace a clinical examination. Suitability, number of visits and timelines are decided after an examination.' };
@@ -64,6 +68,24 @@ export default async function TreatmentDetail({ params }: Params) {
           </div>
         </div>
       </section>
+
+      {cases.length > 0 && (
+        <section className="sec sec--results">
+          <div className="wrap">
+            <div className="head">
+              <div>
+                <div className="kicker" data-reveal><span>{R.eyebrow}</span></div>
+                <Title text={R.treatmentTitle} className="h-xl" />
+              </div>
+              <div className="head__side" data-reveal>
+                <p className="notice">{R.note}</p>
+                <Link className="ulink" href={`/${locale}/results`}>{R.seeAll} <ArrowUpRight size={16} /></Link>
+              </div>
+            </div>
+            <div className="rgrid">{cases.map((cc) => <ResultCard key={cc.id} c={cc} locale={locale} />)}</div>
+          </div>
+        </section>
+      )}
 
       <section className="sec sec--alt">
         <div className="wrap two">

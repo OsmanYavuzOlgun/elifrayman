@@ -16,6 +16,10 @@ const META = {
     en: { t: 'Dental Treatments in İstanbul', d: 'Clear information on smile design, dental implants, veneers and preventive care in İstanbul. Suitability is always decided after an appropriate clinical assessment.' },
     tr: { t: 'İstanbul’da Diş Tedavileri', d: 'Gülüş tasarımı, diş implantı, lamina veneer ve koruyucu bakım hakkında açık bilgiler. Tedavi uygunluğu her zaman klinik değerlendirme sonrasında belirlenir.' },
   },
+  '/results': {
+    en: { t: 'Before & After — Real Patient Results', d: 'Before and after photos from Dt. Elif Rayman’s own patients in İstanbul: smile design, aesthetic fillings, scaling and gap closure. Drag to compare each case.' },
+    tr: { t: 'Önce & Sonra — Gerçek Hasta Sonuçları', d: 'Dt. Elif Rayman’ın İstanbul’daki kendi hastalarından önce ve sonra fotoğrafları: gülüş tasarımı, estetik dolgu, diş taşı temizliği ve diastema kapatma.' },
+  },
   '/dental-tourism': {
     en: { t: 'Dental Tourism in İstanbul, Türkiye', d: 'Planning dental care in İstanbul from abroad? Understand each step, from the first enquiry and assessment to travel planning and follow-up communication.' },
     tr: { t: 'İstanbul’da Diş Sağlığı Turizmi', d: 'Yurt dışından İstanbul’da diş tedavisi mi planlıyorsunuz? İlk iletişimden muayeneye, seyahat planından takip görüşmelerine kadar tüm adımları öğrenin.' },
