@@ -12,6 +12,7 @@ import { resultsCopy, resultCategories, results } from '../src/lib/results';
 import { T, TOPICS, DETAILS, COMMON, TRAVEL } from '../src/components/EnquiryForm';
 import { legal } from '../src/lib/legal';
 import { META } from '../src/lib/pageMeta';
+import { treatmentLabels } from '../src/lib/treatmentLabels';
 
 const keep = (s: string) => /\p{L}/u.test(s) && !/^(\/|https?:|#)/.test(s) && s.trim().length > 0;
 function walk(v: unknown, out: Set<string>, skipKeys: string[] = []) {
@@ -56,6 +57,7 @@ clientFiles.forEach((f) => txLiterals(f).forEach((s) => keep(s) && ui.add(s)));
 
 walk(copy.en, content);
 walk(treatments.en, content);
+walk(treatmentLabels.en, content);
 serverFiles.forEach((f) => txLiterals(f).forEach((s) => keep(s) && content.add(s)));
 
 walk(legal.en, content);

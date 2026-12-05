@@ -10,6 +10,7 @@ import { inLocale } from '@/i18n/server';
 import { breadcrumbs, faqPage, medicalPage, pageMetadata } from '@/lib/seo';
 import { ResultCard } from '@/components/Results';
 import { casesFor, resultsCopy } from '@/lib/results';
+import { treatmentLabels } from '@/lib/treatmentLabels';
 import { txFor } from '@/i18n/server';
 
 type Params = { params: Promise<{ locale: Locale; slug: string }> };
@@ -34,9 +35,7 @@ export default async function TreatmentDetail({ params }: Params) {
   const others = treatmentSlugs.filter((s) => s !== slug);
   const cases = casesFor(slug as TreatmentSlug, 2);
   const R = inLocale(resultsCopy, locale);
-  const L = tr
-    ? { overview: 'Genel bakış', who: 'Kimler için düşünülebilir?', process: 'Süreç adım adım', after: 'Tedavi sonrası', consider: 'Bilmeniz gerekenler', faq: 'Sık sorulan sorular', more: 'Diğer tedaviler', ask: 'Bu tedavi hakkında sorun', note: 'Bu sayfadaki bilgiler genel ve eğitim amaçlıdır; klinik muayenenin yerini tutmaz. Uygunluk, seans sayısı ve süreler muayene sonrasında belirlenir.' }
-    : { overview: 'Overview', who: 'Who may consider it?', process: 'The process, step by step', after: 'Aftercare', consider: 'Good to know', faq: 'Frequently asked questions', more: 'Other treatments', ask: 'Ask about this treatment', note: 'The information on this page is general and educational; it does not replace a clinical examination. Suitability, number of visits and timelines are decided after an examination.' };
+  const L = inLocale(treatmentLabels, locale);
 
   return (
     <>

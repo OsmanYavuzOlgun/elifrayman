@@ -756,3 +756,16 @@ html[dir='rtl'] body { line-height: 1.8; }
 html[dir='rtl'] :is(.ba, .ft__mark, .hx__name, .dock__brand, .hd__name strong) { direction: ltr; }
 /* Directional icons point the reading way. */
 html[dir='rtl'] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-chevron-left) { transform: scaleX(-1); }
+
+/* Long words (German compounds, Russian/Ukrainian, Italian) must never push past the screen edge. */
+:is(h1, h2, h3, h4, p, li, dd, dt, .h-xl, .h-xxl, .big-p, .ln) { overflow-wrap: break-word; }
+:is(.h-xl, .h-xxl, h1, h2, .big-p):lang(de), :is(.h-xl, .h-xxl, h1, h2, .big-p):lang(ru), :is(.h-xl, .h-xxl, h1, h2, .big-p):lang(uk),
+:is(.h-xl, .h-xxl, h1, h2, .big-p):lang(nl), :is(.h-xl, .h-xxl, h1, h2, .big-p):lang(it), :is(.h-xl, .h-xxl, h1, h2, .big-p):lang(es),
+:is(.h-xl, .h-xxl, h1, h2, .big-p):lang(fr), :is(.h-xl, .h-xxl, h1, h2, .big-p):lang(ro), :is(.h-xl, .h-xxl, h1, h2, .big-p):lang(pl) { hyphens: auto; -webkit-hyphens: auto; }
+.ln { max-width: 100%; }
+.rcard figcaption > .rmeta { flex: 1 1 auto; min-width: 0; }
+.rmeta__txt span { overflow-wrap: anywhere; }
+@media (max-width: 600px) { .rmeta__txt time { white-space: normal; } }
+/* Grid tracks must not grow to fit a single long word. */
+:is(.prose, .stack), :is(.prose, .stack) > * { min-width: 0; }
+@media (max-width: 600px) { :is(.prose, .stack, .legal__body) :is(p, li) { hyphens: auto; -webkit-hyphens: auto; } }
