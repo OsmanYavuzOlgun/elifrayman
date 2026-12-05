@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
-import type { Locale } from '@/lib/content';
+import type { Locale } from '@/i18n/config';
+import { useInLocale } from '@/i18n/client';
 import { resultsCopy } from '@/lib/results';
 
 type Props = {
@@ -27,7 +28,7 @@ const clamp = (v: number) => Math.min(100, Math.max(0, v));
  * Position updates go straight to a CSS variable, so dragging never re-renders React.
  */
 export function BeforeAfter({ before, after, altBefore, altAfter, locale, auto = 'loop', sizes = '(max-width: 900px) 100vw, 60vw', priority, className, onInteract }: Props) {
-  const t = resultsCopy[locale];
+  const t = useInLocale()(resultsCopy);
   const root = useRef<HTMLDivElement>(null);
   const knob = useRef<HTMLDivElement>(null);
   const touched = useRef(false);

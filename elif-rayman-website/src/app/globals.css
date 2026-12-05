@@ -722,3 +722,37 @@ html:not([data-theme='light']) .map__frame { filter: invert(.9) hue-rotate(180de
   .rs__bar { gap: .9rem; }
   .craft__item figcaption { left: 10px; bottom: 10px; font-size: .56rem; }
 }
+.ft__lang { margin-top: 1rem; font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; color: var(--gold); }
+.legal__lang { margin-bottom: 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line-2); border-radius: 14px; color: var(--muted); }
+
+/* ---------- language picker ---------- */
+.lang { position: relative; }
+.hd__locale.lang__btn { width: auto; padding: 0 12px 0 11px; gap: 6px; }
+.lang__chev { transition: transform .3s var(--ease); opacity: .7; }
+.lang[data-open='true'] .lang__chev { transform: rotate(180deg); }
+.lang__panel { position: absolute; top: calc(100% + 10px); inset-inline-end: 0; z-index: 120; width: min(300px, calc(100vw - 32px)); padding: 14px 8px 8px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line-2); box-shadow: 0 28px 70px -24px var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: langIn .35s var(--ease); }
+.lang__panel[hidden] { display: none; }
+@keyframes langIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.lang__title { margin: 0 10px 10px; font-family: var(--mono); font-size: .6rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); }
+.lang__panel ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-height: min(62vh, 460px); overflow-y: auto; }
+.lang__item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px; border-radius: 12px; font-size: .86rem; color: var(--muted); transition: background .2s, color .2s; }
+.lang__item:hover, .lang__item:focus-visible { background: var(--dock-active); color: var(--ink); }
+.lang__item[aria-current='true'] { color: var(--gold); background: var(--dock-active); }
+.lang__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lang__code { flex: none; font-family: var(--mono); font-size: .58rem; letter-spacing: .12em; color: var(--faint); }
+.lang__item[aria-current='true'] .lang__code { color: var(--gold); }
+.lang--dock { justify-self: start; }
+.lang--dock .lang__panel { top: auto; bottom: calc(100% + 12px); inset-inline-end: auto; inset-inline-start: -8px; width: min(320px, calc(100vw - 28px)); }
+
+/* ---------- scripts: Cyrillic & Arabic/Persian ---------- */
+:root { --display: var(--font-display), var(--font-display-cyr), 'Bodoni Moda', 'Didot', 'Times New Roman', serif; --sans: var(--font-sans), var(--font-sans-cyr), 'Manrope', system-ui, sans-serif; --mono: var(--font-mono), var(--font-mono-cyr), ui-monospace, 'SFMono-Regular', monospace; }
+html[dir='rtl'] { --display: var(--font-display-ar), var(--font-display), 'Times New Roman', serif; --sans: var(--font-sans-ar), var(--font-sans), system-ui, sans-serif; --mono: var(--font-sans-ar), var(--font-mono), ui-monospace, monospace; }
+/* Arabic script is cursive: no tracking, no faux italics, no all-caps. */
+html[dir='rtl'] body *:not(.ba):not(.ba *) { letter-spacing: 0 !important; }
+html[dir='rtl'] :is(i, em, .h-xl .ln:last-child > span, .h-xxl .ln:last-child > span, .hx__name span:last-child, .num) { font-style: normal; }
+html[dir='rtl'] :is(h1, h2, h3, .h-xl, .h-xxl) { line-height: 1.35; }
+html[dir='rtl'] body { line-height: 1.8; }
+/* Keep the brand mark and the comparison slider left-to-right. */
+html[dir='rtl'] :is(.ba, .ft__mark, .hx__name, .dock__brand, .hd__name strong) { direction: ltr; }
+/* Directional icons point the reading way. */
+html[dir='rtl'] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-chevron-left) { transform: scaleX(-1); }

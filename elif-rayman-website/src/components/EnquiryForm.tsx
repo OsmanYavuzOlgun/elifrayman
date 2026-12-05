@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Send } from 'lucide-react';
 import { contactConfig } from '@/config/site';
-import type { Locale } from '@/lib/content';
+import { localeInfo, type Locale } from '@/i18n/config';
+import { useInLocale, useTx } from '@/i18n/client';
 
 /**
  * Detailed, multi-step enquiry → a structured WhatsApp message.
@@ -19,7 +20,7 @@ type Field =
 const o = (v: string, en: string, tr: string): Opt => ({ v, en, tr });
 const YNU = [o('yes', 'Yes', 'Evet'), o('no', 'No', 'Hayır'), o('unsure', 'Not sure', 'Emin değilim')];
 
-const TOPICS: { v: Topic; en: string; tr: string }[] = [
+export const TOPICS: { v: Topic; en: string; tr: string }[] = [
   { v: 'smile-design', en: 'Smile design', tr: 'Gülüş tasarımı' },
   { v: 'dental-implants', en: 'Dental implants', tr: 'Diş implantları' },
   { v: 'veneers', en: 'Veneers', tr: 'Lamina veneer' },
@@ -29,7 +30,7 @@ const TOPICS: { v: Topic; en: string; tr: string }[] = [
 ];
 
 /** Questions that change with the chosen treatment. */
-const DETAILS: Record<Topic, Field[]> = {
+export const DETAILS: Record<Topic, Field[]> = {
   'smile-design': [
     { id: 'improve', kind: 'multi', en: 'What would you like to change?', tr: 'Neyi değiştirmek istersiniz?', required: true, opts: [
       o('colour', 'Colour / shade', 'Renk / ton'), o('shape', 'Shape or length', 'Şekil veya boy'), o('gaps', 'Gaps', 'Diş araları'),
@@ -71,20 +72,20 @@ const DETAILS: Record<Topic, Field[]> = {
 };
 
 /** Asked for every topic. */
-const COMMON: Field[] = [
+export const COMMON: Field[] = [
   { id: 'travel', kind: 'single', en: 'Will you travel to İstanbul for treatment?', tr: 'Tedavi için İstanbul’a seyahat edecek misiniz?', required: true, opts: [
     o('yes', 'Yes, from abroad or another city', 'Evet, yurt dışından veya başka bir şehirden'), o('local', 'No, I’m in İstanbul', 'Hayır, İstanbul’dayım'), o('unsure', 'Not sure yet', 'Henüz emin değilim')] },
   { id: 'timing', kind: 'single', en: 'When would you like to start?', tr: 'Ne zaman başlamak istersiniz?', opts: [
     o('asap', 'As soon as possible', 'Mümkün olan en kısa sürede'), o('1-3m', 'In 1–3 months', '1–3 ay içinde'), o('3-6m', 'In 3–6 months', '3–6 ay içinde'), o('research', 'Just researching', 'Şimdilik araştırıyorum')] },
 ];
-const TRAVEL: Field[] = [
+export const TRAVEL: Field[] = [
   { id: 'dates', kind: 'text', en: 'Planned travel dates (approximate)', tr: 'Planlanan seyahat tarihleri (yaklaşık)', phEn: 'e.g. mid-March', phTr: 'örn. Mart ortası' },
   { id: 'stay', kind: 'single', en: 'How long could you stay?', tr: 'Ne kadar kalabilirsiniz?', opts: [
     o('<5', 'Less than 5 days', '5 günden az'), o('5-10', '5–10 days', '5–10 gün'), o('10-14', '10–14 days', '10–14 gün'), o('14+', 'More than 2 weeks', '2 haftadan fazla'), o('flex', 'Flexible', 'Esnek')] },
   { id: 'logistics', kind: 'single', en: 'Would information on accommodation or airport transfer help?', tr: 'Konaklama veya havalimanı transferi hakkında bilgi işinize yarar mı?', opts: [o('yes', 'Yes, please', 'Evet, lütfen'), o('no', 'No, thanks', 'Hayır, teşekkürler')] },
 ];
 
-const T = {
+export const T = {
   en: {
     steps: ['About you', 'Topic', 'Details', 'Message'],
     first: 'First name', last: 'Last name', phone: 'Phone (optional)', email: 'Email (optional)', country: 'Country', city: 'City (optional)',
@@ -120,9 +121,16 @@ const T = {
 type Answers = Record<string, string | string[]>;
 
 export function EnquiryForm({ locale, initialTopic }: { locale: Locale; initialTopic?: Topic }) {
-  const t = T[locale];
-  const L = (x: { en: string; tr: string }) => x[locale];
+  const tx = useTx();
+  const t = useInLocale()(T);
+  const L = (x: { en: string; tr: string }) => tx(x.en, x.tr);
+  /* The WhatsApp message itself is written in Turkish or English, the languages Dt. Elif Rayman replies in. */
+  const M = locale === 'tr' ? T.tr : T.en;
+  const LM = (x: { en: string; tr: string }) => (locale === 'tr' ? x.tr : x.en);
   const [step, setStep] = useState(0);
+  /* Visitors browsing in another language can pick it too; Elif replies in TR/EN or arranges support. */
+  const ownLang = locale === 'en' || locale === 'tr' ? null : o(locale, `${localeInfo[locale].english} (${localeInfo[locale].name})`, localeInfo[locale].english);
+  const langOpts = ownLang ? [{ ...ownLang, en: localeInfo[locale].name }, ...t.langs] : t.langs;
   const [a, setA] = useState<Answers>({ lang: locale, via: 'whatsapp', topic: initialTopic ?? '' });
   const [showErr, setShowErr] = useState(false);
   // Pre-select the topic when arriving from a treatment page (/contact?topic=veneers).
@@ -154,30 +162,34 @@ export function EnquiryForm({ locale, initialTopic }: { locale: Locale; initialT
   const val = (f: Field) => f.kind === 'multi' ? arr(f.id).map((v) => label(f, v)).join(', ') : f.kind === 'single' ? label(f, str(f.id)) : str(f.id).trim();
   const optLabel = (list: Opt[], v: string) => { const x = list.find((y) => y.v === v); return x ? L(x) : v; };
 
+  const labelM = (f: Field, v: string) => { const op = 'opts' in f ? f.opts.find((x) => x.v === v) : undefined; return op ? LM(op) : v; };
+  const valM = (f: Field) => f.kind === 'multi' ? arr(f.id).map((v) => labelM(f, v)).join(', ') : f.kind === 'single' ? labelM(f, str(f.id)) : str(f.id).trim();
+  const optLabelM = (list: Opt[], v: string) => { const x = list.find((y) => y.v === v); return x ? LM(x) : v; };
+
   const message = useMemo(() => {
-    const lines: string[] = [t.hello, ''];
-    lines.push(`*${t.secPersonal}*`);
-    lines.push(`• ${t.name}: ${[str('first'), str('last')].map((s) => s.trim()).filter(Boolean).join(' ')}`);
+    const lines: string[] = [M.hello, ''];
+    lines.push(`*${M.secPersonal}*`);
+    lines.push(`• ${M.name}: ${[str('first'), str('last')].map((s) => s.trim()).filter(Boolean).join(' ')}`);
     const loc = [str('city').trim(), str('country').trim()].filter(Boolean).join(', ');
-    if (loc) lines.push(`• ${t.loc}: ${loc}`);
-    if (str('phone').trim()) lines.push(`• ${t.phone.replace(/ \(.*\)/, '')}: ${str('phone').trim()}`);
-    if (str('email').trim()) lines.push(`• ${t.email.replace(/ \(.*\)/, '')}: ${str('email').trim()}`);
-    lines.push(`• ${t.lang}: ${optLabel(t.langs, str('lang'))}`);
-    lines.push(`• ${t.reply}: ${optLabel(t.via, str('via'))}`);
-    if (str('time').trim()) lines.push(`• ${t.bestTime}: ${str('time').trim()}`);
+    if (loc) lines.push(`• ${M.loc}: ${loc}`);
+    if (str('phone').trim()) lines.push(`• ${M.phone.replace(/ \(.*\)/, '')}: ${str('phone').trim()}`);
+    if (str('email').trim()) lines.push(`• ${M.email.replace(/ \(.*\)/, '')}: ${str('email').trim()}`);
+    lines.push(`• ${M.lang}: ${optLabelM(ownLang ? [ownLang, ...M.langs] : M.langs, str('lang'))}`);
+    lines.push(`• ${M.reply}: ${optLabelM(M.via, str('via'))}`);
+    if (str('time').trim()) lines.push(`• ${M.bestTime}: ${str('time').trim()}`);
     if (topic) {
-      lines.push('', `*${t.secTopic}*`);
+      lines.push('', `*${M.secTopic}*`);
       const tp = TOPICS.find((x) => x.v === topic)!;
-      lines.push(`• ${topic === 'other' ? str('otherTopic').trim() : L(tp)}`);
-      const det = [...DETAILS[topic], ...COMMON].filter((f) => val(f));
-      if (det.length) { lines.push('', `*${t.secDetails}*`); det.forEach((f) => lines.push(`• ${L(f)} ${val(f)}`)); }
+      lines.push(`• ${topic === 'other' ? str('otherTopic').trim() : LM(tp)}`);
+      const det = [...DETAILS[topic], ...COMMON].filter((f) => valM(f));
+      if (det.length) { lines.push('', `*${M.secDetails}*`); det.forEach((f) => lines.push(`• ${LM(f)} ${valM(f)}`)); }
       if (str('travel') === 'yes') {
-        const tv = TRAVEL.filter((f) => val(f));
-        if (tv.length) { lines.push('', `*${t.secTravel}*`); tv.forEach((f) => lines.push(`• ${L(f)} ${val(f)}`)); }
+        const tv = TRAVEL.filter((f) => valM(f));
+        if (tv.length) { lines.push('', `*${M.secTravel}*`); tv.forEach((f) => lines.push(`• ${LM(f)} ${valM(f)}`)); }
       }
     }
-    if (str('heard')) lines.push(`• ${t.heardLbl}: ${optLabel(t.heardOpts, str('heard'))}`);
-    if (str('message').trim()) lines.push('', `*${t.secMsg}*`, str('message').trim());
+    if (str('heard')) lines.push(`• ${M.heardLbl}: ${optLabelM(M.heardOpts, str('heard'))}`);
+    if (str('message').trim()) lines.push('', `*${M.secMsg}*`, str('message').trim());
     return lines.join('\n');
   }, [a, locale]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -187,7 +199,7 @@ export function EnquiryForm({ locale, initialTopic }: { locale: Locale; initialT
     <fieldset key={f.id} className="eq__q" data-bad={bad(f.id)}>
       <legend>{L(f)}{f.required && <b aria-hidden="true"> *</b>}</legend>
       {f.kind === 'text' ? (
-        <input className="eq__input" value={str(f.id)} onChange={(e) => set(f.id, e.target.value)} placeholder={locale === 'tr' ? f.phTr : f.phEn} aria-label={L(f)} />
+        <input className="eq__input" value={str(f.id)} onChange={(e) => set(f.id, e.target.value)} placeholder={f.phEn ? tx(f.phEn, f.phTr) : undefined} aria-label={L(f)} />
       ) : (
         <div className="eq__chips">
           {f.opts.map((op) => {
@@ -213,7 +225,7 @@ export function EnquiryForm({ locale, initialTopic }: { locale: Locale; initialT
 
   return (
     <div className="eq">
-      <ol className="eq__steps" aria-label={locale === 'tr' ? 'Adımlar' : 'Steps'}>
+      <ol className="eq__steps" aria-label={tx('Steps', 'Adımlar')}>
         {t.steps.map((s, i) => (
           <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : 'next'} aria-current={i === step ? 'step' : undefined}>
             <span>{i < step ? <Check size={14} /> : String(i + 1).padStart(2, '0')}</span>{s}
@@ -231,7 +243,7 @@ export function EnquiryForm({ locale, initialTopic }: { locale: Locale; initialT
             {text('email', t.email, { type: 'email', auto: 'email' })}
             {text('country', t.country, { auto: 'country-name', req: true })}
             {text('city', t.city, { auto: 'address-level2' })}
-            <div className="eq__wide">{renderField({ id: 'lang', kind: 'single', en: t.lang, tr: t.lang, opts: t.langs })}</div>
+            <div className="eq__wide">{renderField({ id: 'lang', kind: 'single', en: t.lang, tr: t.lang, opts: langOpts })}</div>
             <div className="eq__wide">{renderField({ id: 'via', kind: 'single', en: t.contact, tr: t.contact, opts: t.via })}</div>
             <div className="eq__wide">{text('time', t.time)}</div>
           </div>

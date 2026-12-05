@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/config';
 export const contactConfig = {
   displayName: 'Elif Rayman',
   phone: '+905541866066',
@@ -28,7 +29,7 @@ export const clinicConfig = {
 
 export { imageConfig } from './images.config';
 
-export function whatsappUrl(locale: 'en' | 'tr', message?: string) {
+export function whatsappUrl(locale: Locale, message?: string) {
   const defaultMessage = locale === 'tr'
     ? "Merhaba, diş tedavileri ve Türkiye'deki diş sağlığı turizmi hakkında bilgi almak istiyorum."
     : 'Hello, I would like to receive information about dental treatments and dental tourism in Türkiye.';

@@ -1,4 +1,3 @@
-import type { Locale } from '@/lib/content';
 import type { TreatmentSlug } from '@/lib/treatments';
 
 /**
@@ -55,11 +54,9 @@ export const featuredIds = ['15', '12', '08', '07', '14', '10'];
 
 export const resultSrc = (id: string) => ({ before: `/images/results/case-${id}-before.webp`, after: `/images/results/case-${id}-after.webp` });
 
-export function resultAlt(c: ResultCase, locale: Locale) {
-  const cat = resultCategories[c.cat][locale];
-  return locale === 'tr'
-    ? { before: `${cat}, tedavi öncesi (vaka ${c.id})`, after: `${cat}, tedavi sonrası (vaka ${c.id})` }
-    : { before: `${cat}, before treatment (case ${c.id})`, after: `${cat}, after treatment (case ${c.id})` };
+/** Alt text built from already-localized labels. */
+export function resultAlt(c: ResultCase, cat: string, t: { before: string; after: string; case: string }) {
+  return { before: `${cat} · ${t.before} (${t.case} ${c.id})`, after: `${cat} · ${t.after} (${t.case} ${c.id})` };
 }
 
 export const casesFor = (slug: TreatmentSlug, max = 3) => results.filter((c) => c.treatments.includes(slug)).slice(0, max);

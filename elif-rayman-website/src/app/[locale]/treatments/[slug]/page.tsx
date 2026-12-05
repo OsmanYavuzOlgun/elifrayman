@@ -6,9 +6,11 @@ import { PageHero, Title, CTASection } from '@/components/SiteSections';
 import { JsonLd } from '@/components/JsonLd';
 import { getCopy, locales, type Locale } from '@/lib/content';
 import { treatments, treatmentSlugs, type TreatmentSlug } from '@/lib/treatments';
+import { inLocale } from '@/i18n/server';
 import { breadcrumbs, faqPage, medicalPage, pageMetadata } from '@/lib/seo';
 import { ResultCard } from '@/components/Results';
 import { casesFor, resultsCopy } from '@/lib/results';
+import { txFor } from '@/i18n/server';
 
 type Params = { params: Promise<{ locale: Locale; slug: string }> };
 
@@ -17,21 +19,21 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, slug } = await params;
-  const t = treatments[locale]?.[slug as TreatmentSlug];
+  const t = inLocale(treatments, locale)?.[slug as TreatmentSlug];
   if (!t) return {};
   return pageMetadata({ locale, path: `/treatments/${slug}`, title: t.metaTitle, description: t.metaDescription, type: 'article', absoluteTitle: true });
 }
 
 export default async function TreatmentDetail({ params }: Params) {
   const { locale, slug } = await params;
-  const t = treatments[locale]?.[slug as TreatmentSlug];
+  const t = inLocale(treatments, locale)?.[slug as TreatmentSlug];
   if (!t) notFound();
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   const path = `/treatments/${slug}`;
   const others = treatmentSlugs.filter((s) => s !== slug);
   const cases = casesFor(slug as TreatmentSlug, 2);
-  const R = resultsCopy[locale];
+  const R = inLocale(resultsCopy, locale);
   const L = tr
     ? { overview: 'Genel bakış', who: 'Kimler için düşünülebilir?', process: 'Süreç adım adım', after: 'Tedavi sonrası', consider: 'Bilmeniz gerekenler', faq: 'Sık sorulan sorular', more: 'Diğer tedaviler', ask: 'Bu tedavi hakkında sorun', note: 'Bu sayfadaki bilgiler genel ve eğitim amaçlıdır; klinik muayenenin yerini tutmaz. Uygunluk, seans sayısı ve süreler muayene sonrasında belirlenir.' }
     : { overview: 'Overview', who: 'Who may consider it?', process: 'The process, step by step', after: 'Aftercare', consider: 'Good to know', faq: 'Frequently asked questions', more: 'Other treatments', ask: 'Ask about this treatment', note: 'The information on this page is general and educational; it does not replace a clinical examination. Suitability, number of visits and timelines are decided after an examination.' };
@@ -42,7 +44,7 @@ export default async function TreatmentDetail({ params }: Params) {
       <JsonLd data={medicalPage(locale, path, t.title, t.metaDescription)} />
       <JsonLd data={faqPage(t.faqs)} />
 
-      <PageHero eyebrow={tr ? 'Tedavi bilgisi' : 'Treatment information'} title={t.title} lead={t.lead}>
+      <PageHero eyebrow={tx('Treatment information', 'Tedavi bilgisi')} title={t.title} lead={t.lead}>
         <Link className="ulink ulink--back" href={`/${locale}/treatments`}><ArrowLeft size={16} /> {c.nav.treatments}</Link>
       </PageHero>
 
@@ -121,7 +123,7 @@ export default async function TreatmentDetail({ params }: Params) {
         <div className="wrap two">
           <div className="stack sticky">
             <div className="kicker" data-reveal><b>06</b><span>{L.faq}</span></div>
-            <Title text={tr ? 'Merak edilenler.' : 'Your questions.'} className="h-xl" />
+            <Title text={tx('Your questions.', 'Merak edilenler.')} className="h-xl" />
             <p className="notice" data-reveal>{L.note}</p>
           </div>
           <div className="faq">
@@ -142,8 +144,8 @@ export default async function TreatmentDetail({ params }: Params) {
             {others.map((s, i) => (
               <Link key={s} className="tcard" href={`/${locale}/treatments/${s}`} data-reveal data-delay={i * 0.06}>
                 <span className="tcard__n">{String(treatmentSlugs.indexOf(s) + 1).padStart(2, '0')}</span>
-                <h3>{treatments[locale][s].title}</h3>
-                <p>{treatments[locale][s].lead}</p>
+                <h3>{inLocale(treatments, locale)[s].title}</h3>
+                <p>{inLocale(treatments, locale)[s].lead}</p>
                 <span className="tcard__more">{c.actions.learn} <ArrowUpRight size={15} /></span>
               </Link>
             ))}

@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { contactConfig, clinicConfig } from '@/config/site';
 import { getCopy, type Locale } from '@/lib/content';
 import { properNames } from '@/lib/properNames';
+import { txFor } from '@/i18n/server';
 
 export function Footer({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <footer className="ft">
       <div className="wrap">
@@ -13,12 +14,13 @@ export function Footer({ locale }: { locale: Locale }) {
           <div className="ft__intro">
             <span className="kicker">{c.footer.intro}</span>
             <p>{c.footer.disclaimer}</p>
+            {locale !== 'en' && locale !== 'tr' && <p className="ft__lang">{tx('Consultations with Dt. Elif Rayman are held in English or Turkish. This translation is provided for your convenience.')}</p>}
           </div>
           <div>
             <h3>{c.footer.explore}</h3>
             <Link href={`/${locale}/about`}>{c.nav.about}</Link>
             <Link href={`/${locale}/treatments`}>{c.nav.treatments}</Link>
-            <Link href={`/${locale}/results`}>{tr ? 'Önce & Sonra' : 'Before & After'}</Link>
+            <Link href={`/${locale}/results`}>{tx('Before & After', 'Önce & Sonra')}</Link>
             <Link href={`/${locale}/dental-tourism`}>{c.nav.tourism}</Link>
             <Link href={`/${locale}/clinic`}>{c.nav.clinic}</Link>
             <Link href={`/${locale}/blog`}>{c.nav.blog}</Link>
@@ -26,8 +28,8 @@ export function Footer({ locale }: { locale: Locale }) {
           <div>
             <h3>{c.footer.resources}</h3>
             <Link href={`/${locale}/patient-journey`}>{c.nav.journey}</Link>
-            <Link href={`/${locale}/faq`}>{tr ? 'Sıkça Sorulan Sorular' : 'FAQ'}</Link>
-            <Link href={`/${locale}/patient-information`}>{tr ? 'Hasta Bilgilendirme' : 'Patient information'}</Link>
+            <Link href={`/${locale}/faq`}>{tx('FAQ', 'Sıkça Sorulan Sorular')}</Link>
+            <Link href={`/${locale}/patient-information`}>{tx('Patient information', 'Hasta Bilgilendirme')}</Link>
             <Link href={`/${locale}/contact`}>{c.nav.contact}</Link>
           </div>
           <div>
@@ -41,7 +43,7 @@ export function Footer({ locale }: { locale: Locale }) {
         <div className="ft__legal">
           <span>© {new Date().getFullYear()} {properNames('Elif Rayman')}. {c.footer.rights}</span>
           <span>
-            <Link href={`/${locale}/privacy-policy`}>{tr ? 'Gizlilik' : 'Privacy'}</Link> · <Link href={`/${locale}/cookie-policy`}>{tr ? 'Çerezler' : 'Cookies'}</Link> · {tr ? 'Tıbbi sorumluluk reddi' : 'Medical disclaimer'}
+            <Link href={`/${locale}/privacy-policy`}>{tx('Privacy', 'Gizlilik')}</Link> · <Link href={`/${locale}/cookie-policy`}>{tx('Cookies', 'Çerezler')}</Link> · {tx('Medical disclaimer', 'Tıbbi sorumluluk reddi')}
           </span>
           <span>41.0082° N · 28.9784° E</span>
         </div>

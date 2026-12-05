@@ -6,6 +6,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { metaFor } from '@/lib/pageMeta';
 import { breadcrumbs } from '@/lib/seo';
 import { resultsCopy } from '@/lib/results';
+import { inLocale } from '@/i18n/server';
 import type { Locale } from '@/lib/content';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/results'); }
@@ -18,7 +19,7 @@ const craft = [
 
 export default async function ResultsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
-  const t = resultsCopy[locale];
+  const t = inLocale(resultsCopy, locale);
   const craftAlt = [t.craft[2], t.craft[0], t.craft[1]];
   return (
     <>

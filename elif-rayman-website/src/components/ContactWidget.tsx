@@ -2,7 +2,9 @@
 import { MessageCircle, Phone, Mail, Send, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { contactConfig } from '@/config/site';
-import { type Locale, getCopy } from '@/lib/content';
+import type { Locale } from '@/i18n/config';
+import { copy } from '@/lib/copy';
+import { useCopy, useTx } from '@/i18n/client';
 
 /** Any component can open the composer with: window.dispatchEvent(new Event('wa:open')) */
 export const WA_OPEN = 'wa:open';
@@ -13,14 +15,22 @@ export const WA_OPEN = 'wa:open';
  * (without JS those links still work as plain links).
  */
 export function ContactWidget({ locale }: { locale: Locale }) {
-  const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const c = useCopy();
+  const tr = locale === 'tr'; const tx = useTx();
   const [open, setOpen] = useState(false);
-  const general = tr ? 'Genel bilgi' : 'General enquiry';
-  const topics = useMemo(() => [general, ...c.treatments.list.map((t) => t.title), c.nav.tourism], [c, general]);
-  const template = (topic: string) => topic === general
-    ? (tr ? "Merhaba, diş tedavileri ve Türkiye'deki diş sağlığı turizmi hakkında bilgi almak istiyorum." : 'Hello, I would like to receive information about dental treatments and dental tourism in Türkiye.')
-    : (tr ? `Merhaba, ${topic.toLocaleLowerCase('tr')} hakkında bilgi almak istiyorum.` : `Hello, I would like to receive information about ${topic.toLowerCase()}.`);
+  const general = tx('General enquiry', 'Genel bilgi');
+  // Chip labels follow the page language; the pre-written message goes out in Turkish or English,
+  // the languages Dt. Elif Rayman replies in (visitors can still edit it freely).
+  const topics = useMemo(() => [
+    { label: general, en: '', tr: '' },
+    ...c.treatments.list.map((t, i) => ({ label: t.title, en: copy.en.treatments.list[i].title, tr: copy.tr.treatments.list[i].title })),
+    { label: c.nav.tourism, en: copy.en.nav.tourism, tr: copy.tr.nav.tourism },
+  ], [c, general]);
+  const template = (label: string) => {
+    const t = topics.find((x) => x.label === label);
+    if (!t || !t.en) return tr ? "Merhaba, diş tedavileri ve Türkiye'deki diş sağlığı turizmi hakkında bilgi almak istiyorum." : 'Hello, I would like to receive information about dental treatments and dental tourism in Türkiye.';
+    return tr ? `Merhaba, ${t.tr.toLocaleLowerCase('tr')} hakkında bilgi almak istiyorum.` : `Hello, I would like to receive information about ${t.en.toLowerCase()}.`;
+  };
   const [topic, setTopic] = useState(general);
   const [message, setMessage] = useState(() => template(general));
   const [name, setName] = useState('');
@@ -63,21 +73,21 @@ export function ContactWidget({ locale }: { locale: Locale }) {
               <strong id="wa-title" lang="tr">Elif Rayman</strong>
               <small>WhatsApp · {contactConfig.phoneDisplay}</small>
             </div>
-            <button className="wa__close" onClick={() => setOpen(false)} aria-label={tr ? 'Kapat' : 'Close'}><X size={18} /></button>
+            <button className="wa__close" onClick={() => setOpen(false)} aria-label={tx('Close', 'Kapat')}><X size={18} /></button>
           </div>
 
           <div className="wa__body">
-            <p className="wa__label">{tr ? 'Konu seçin' : 'Choose a topic'}</p>
+            <p className="wa__label">{tx('Choose a topic', 'Konu seçin')}</p>
             <div className="wa__chips">
-              {topics.map((t) => <button key={t} type="button" data-active={t === topic} onClick={() => pick(t)}>{t}</button>)}
+              {topics.map((t) => <button key={t.label} type="button" data-active={t.label === topic} onClick={() => pick(t.label)}>{t.label}</button>)}
             </div>
-            <label className="wa__label" htmlFor="wa-msg">{tr ? 'Mesajınız' : 'Your message'}</label>
+            <label className="wa__label" htmlFor="wa-msg">{tx('Your message', 'Mesajınız')}</label>
             <textarea id="wa-msg" ref={area} rows={4} value={message} onChange={(e) => setMessage(e.target.value)} />
-            <label className="wa__label" htmlFor="wa-name">{tr ? 'Adınız (isteğe bağlı)' : 'Your name (optional)'}</label>
+            <label className="wa__label" htmlFor="wa-name">{tx('Your name (optional)', 'Adınız (isteğe bağlı)')}</label>
             <input id="wa-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-            <small className="notice">{tr ? 'Lütfen hassas sağlık bilgileri paylaşmayın.' : 'Please do not share sensitive health information.'}</small>
+            <small className="notice">{tx('Please do not share sensitive health information.', 'Lütfen hassas sağlık bilgileri paylaşmayın.')}</small>
             <a className="btn btn--wa" href={href} target="_blank" rel="noreferrer" aria-disabled={!message.trim()} onClick={(e) => { if (!message.trim()) e.preventDefault(); else setOpen(false); }}>
-              <Send size={16} /><span>{tr ? "WhatsApp'tan gönder" : 'Send on WhatsApp'}</span>
+              <Send size={16} /><span>{tx('Send on WhatsApp', "WhatsApp'tan gönder")}</span>
             </a>
             <div className="wa__alt">
               <a href={`tel:${contactConfig.phone}`}><Phone size={14} /> {c.actions.call}</a>
@@ -85,7 +95,7 @@ export function ContactWidget({ locale }: { locale: Locale }) {
             </div>
           </div>
         </div>
-        <button className="wa__trigger" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? (tr ? 'WhatsApp penceresini kapat' : 'Close WhatsApp') : (tr ? 'WhatsApp ile yazın' : 'Message on WhatsApp')}>
+        <button className="wa__trigger" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? (tx('Close WhatsApp', 'WhatsApp penceresini kapat')) : (tx('Message on WhatsApp', 'WhatsApp ile yazın'))}>
           {open ? <X size={22} /> : <MessageCircle size={22} />}
         </button>
       </div>

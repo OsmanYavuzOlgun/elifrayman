@@ -3,22 +3,23 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import type { Locale } from '@/lib/content';
+import type { Locale } from '@/i18n/config';
+import { useInLocale } from '@/i18n/client';
 import { BeforeAfter } from '@/components/BeforeAfter';
 import { featuredIds, resultAlt, resultCategories, results, resultsCopy, resultSrc, type ResultCase, type ResultCategory } from '@/lib/results';
 
 const byId = (id: string) => results.find((c) => c.id === id)!;
 
 function Meta({ c, locale, compact }: { c: ResultCase; locale: Locale; compact?: boolean }) {
-  const t = resultsCopy[locale];
+  const inL = useInLocale(); const t = inL(resultsCopy);
   const d = c.dates;
   return (
     <div className={`rmeta ${compact ? 'rmeta--compact' : ''}`}>
       <span className="rmeta__n"><small>{t.case}</small>{c.id.replace(/[ab]$/, '')}</span>
       <div className="rmeta__txt">
-        <strong>{resultCategories[c.cat][locale]}</strong>
+        <strong>{inL(resultCategories[c.cat])}</strong>
         <span>
-          {c.view[locale]}
+          {inL(c.view)}
           {d && (d.before || d.after) && <> · <time>{d.before ? `${d.before} → ${d.after}` : d.after}</time></>}
         </span>
       </div>
@@ -28,7 +29,7 @@ function Meta({ c, locale, compact }: { c: ResultCase; locale: Locale; compact?:
 
 /** Home-page showcase: one large comparison, cases rotate on a timer until the visitor takes over. */
 export function ResultsShowcase({ locale }: { locale: Locale }) {
-  const t = resultsCopy[locale];
+  const inL = useInLocale(); const t = inL(resultsCopy);
   const cases = featuredIds.map(byId);
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -36,7 +37,7 @@ export function ResultsShowcase({ locale }: { locale: Locale }) {
   const wrap = useRef<HTMLDivElement>(null);
   const c = cases[i];
   const src = resultSrc(c.id);
-  const alt = resultAlt(c, locale);
+  const alt = resultAlt(c, inL(resultCategories[c.cat]), t);
 
   useEffect(() => {
     const el = wrap.current;
@@ -79,7 +80,7 @@ export function ResultsShowcase({ locale }: { locale: Locale }) {
               <span className="rs__img"><Image src={resultSrc(cc.id).after} alt="" fill sizes="120px" /></span>
               <span className="rs__label">
                 <small>{t.case} {cc.id.replace(/[ab]$/, '')}</small>
-                <b>{resultCategories[cc.cat][locale]}</b>
+                <b>{inL(resultCategories[cc.cat])}</b>
               </span>
               {k === i && <span className="rs__progress" aria-hidden="true" onAnimationEnd={() => setI((x) => (x + 1) % cases.length)} />}
             </button>
@@ -92,7 +93,7 @@ export function ResultsShowcase({ locale }: { locale: Locale }) {
 
 /** Results page: filterable grid; each comparison glides once when it scrolls into view. */
 export function ResultsGallery({ locale }: { locale: Locale }) {
-  const t = resultsCopy[locale];
+  const inL = useInLocale(); const t = inL(resultsCopy);
   const [cat, setCat] = useState<ResultCategory | 'all'>('all');
   const cats = (Object.keys(resultCategories) as ResultCategory[]).filter((k) => results.some((r) => r.cat === k));
   const list = cat === 'all' ? results : results.filter((r) => r.cat === cat);
@@ -103,7 +104,7 @@ export function ResultsGallery({ locale }: { locale: Locale }) {
           const n = k === 'all' ? results.length : results.filter((r) => r.cat === k).length;
           return (
             <button key={k} type="button" className="chip" aria-pressed={cat === k} onClick={() => setCat(k)}>
-              {k === 'all' ? t.all : resultCategories[k][locale]} <sup>{n}</sup>
+              {k === 'all' ? t.all : inL(resultCategories[k])} <sup>{n}</sup>
             </button>
           );
         })}
@@ -116,15 +117,15 @@ export function ResultsGallery({ locale }: { locale: Locale }) {
 }
 
 export function ResultCard({ c, locale }: { c: ResultCase; locale: Locale }) {
-  const t = resultsCopy[locale];
+  const inL = useInLocale(); const t = inL(resultsCopy);
   const src = resultSrc(c.id);
-  const alt = resultAlt(c, locale);
+  const alt = resultAlt(c, inL(resultCategories[c.cat]), t);
   return (
     <figure className="rcard">
       <BeforeAfter before={src.before} after={src.after} altBefore={alt.before} altAfter={alt.after} locale={locale} auto="once" sizes="(max-width: 900px) 100vw, 46vw" />
       <figcaption>
         <Meta c={c} locale={locale} compact />
-        <Link className="rcard__ask" href={`/${locale}/contact?topic=${c.topic}`} aria-label={`${t.ask}: ${resultCategories[c.cat][locale]}`}><ArrowUpRight size={18} /></Link>
+        <Link className="rcard__ask" href={`/${locale}/contact?topic=${c.topic}`} aria-label={`${t.ask}: ${inL(resultCategories[c.cat])}`}><ArrowUpRight size={18} /></Link>
       </figcaption>
     </figure>
   );

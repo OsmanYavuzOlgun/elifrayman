@@ -1,13 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-
-const LOCALES = ['en', 'tr'] as const;
+import { locales as LOCALES, isLocale, type Locale } from '@/i18n/config';
 
 /**
  * Language routing for any path without a locale prefix ("/", "/about", "/whatever"):
  *   1. a language the visitor picked before (cookie `lang`)
- *   2. otherwise the browser's Accept-Language (Turkish → tr, anything else → en)
+ *   2. otherwise the first supported language in Accept-Language (by q-weight), else English
  * → redirect to /{locale}{path}. Unknown pages then hit the bilingual 404 inside the locale.
- * Explicit /en/... or /tr/... URLs are never touched, so shared links and search results stay put.
+ * Explicit /{locale}/... URLs are never touched, so shared links and search results stay put.
  */
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -15,12 +14,17 @@ export function middleware(req: NextRequest) {
   if ((LOCALES as readonly string[]).includes(first)) return NextResponse.next();
 
   const saved = req.cookies.get('lang')?.value;
-  let locale: 'en' | 'tr' = 'en';
-  if (saved === 'tr' || saved === 'en') locale = saved;
+  let locale: Locale = 'en';
+  if (saved && isLocale(saved)) locale = saved;
   else {
     const accept = req.headers.get('accept-language') ?? '';
-    const top = accept.split(',').map((p) => p.trim().split(';')[0].toLowerCase()).find(Boolean) ?? '';
-    if (top.startsWith('tr')) locale = 'tr';
+    const ranked = accept.split(',').map((part, i) => {
+      const [tag, ...params] = part.trim().toLowerCase().split(';');
+      const q = Number(params.find((p) => p.trim().startsWith('q='))?.split('=')[1] ?? 1);
+      return { base: tag.split('-')[0], q: Number.isFinite(q) ? q : 0, i };
+    }).filter((x) => x.base && x.q > 0).sort((a, b) => b.q - a.q || a.i - b.i);
+    const hit = ranked.find((x) => isLocale(x.base));
+    if (hit) locale = hit.base as Locale;
   }
   const url = req.nextUrl.clone();
   url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`;

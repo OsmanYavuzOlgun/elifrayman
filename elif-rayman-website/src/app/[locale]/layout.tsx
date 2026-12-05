@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Bodoni_Moda, Manrope, JetBrains_Mono } from 'next/font/google';
+import { Bodoni_Moda, Manrope, JetBrains_Mono, Playfair_Display, Noto_Naskh_Arabic, Vazirmatn } from 'next/font/google';
 import '../globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -8,12 +8,21 @@ import { ContactWidget } from '@/components/ContactWidget';
 import { Motion } from '@/components/Motion';
 import { MobileBar } from '@/components/MobileBar';
 import { JsonLd } from '@/components/JsonLd';
-import { locales, type Locale } from '@/lib/content';
+import { locales, isLocale, localeInfo, type Locale } from '@/i18n/config';
+import { inLocale, txFor, uiDictFor } from '@/i18n/server';
+import { I18nProvider } from '@/i18n/client';
 import { siteGraph, siteName, siteUrl } from '@/lib/seo';
 
 const display = Bodoni_Moda({ subsets: ['latin', 'latin-ext'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap' });
 const sans = Manrope({ subsets: ['latin', 'latin-ext'], variable: '--font-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-mono', display: 'swap', weight: ['400', '500'] });
+/* Script-specific companions; not preloaded, the browser only fetches them when those glyphs appear. */
+const displayCyr = Playfair_Display({ subsets: ['cyrillic'], style: ['normal', 'italic'], variable: '--font-display-cyr', display: 'swap', preload: false });
+const sansCyr = Manrope({ subsets: ['cyrillic'], variable: '--font-sans-cyr', display: 'swap', preload: false });
+const monoCyr = JetBrains_Mono({ subsets: ['cyrillic'], variable: '--font-mono-cyr', display: 'swap', weight: ['400', '500'], preload: false });
+const displayAr = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-display-ar', display: 'swap', weight: ['400', '500', '600'], preload: false });
+const sansAr = Vazirmatn({ subsets: ['arabic'], variable: '--font-sans-ar', display: 'swap', preload: false });
+const fontVars = [display, sans, mono, displayCyr, sansCyr, monoCyr, displayAr, sansAr].map((f) => f.variable).join(' ');
 
 const home = {
   en: {
@@ -30,11 +39,11 @@ export function generateStaticParams() { return locales.map((locale) => ({ local
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const l = (locale === 'tr' ? 'tr' : 'en') as Locale;
+  const l = (isLocale(locale) ? locale : 'en') as Locale;
   return {
     metadataBase: new URL(siteUrl),
-    title: { default: home[l].title, template: `%s | ${siteName}` },
-    description: home[l].description,
+    title: { default: inLocale(home, l).title, template: `%s | ${siteName}` },
+    description: inLocale(home, l).description,
     applicationName: siteName,
     authors: [{ name: 'Dt. Elif Rayman', url: `${siteUrl}/${l}/about` }],
     creator: 'Dt. Elif Rayman',
@@ -59,20 +68,23 @@ export default async function LocaleLayout({ children, params }: Readonly<{ chil
   const { locale } = await params;
   if (!locales.includes(locale as Locale)) notFound();
   const l = locale as Locale;
+  const tx = txFor(l);
   return (
-    <html lang={l} suppressHydrationWarning data-theme="dark" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang={l} dir={localeInfo[l].dir} suppressHydrationWarning data-theme="dark" className={fontVars}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <JsonLd data={siteGraph(l)} />
       </head>
       <body>
-        <a className="skip" href="#main">{l === 'tr' ? 'İçeriğe geç' : 'Skip to content'}</a>
+        <I18nProvider locale={l} dict={uiDictFor(l)}>
+        <a className="skip" href="#main">{tx('Skip to content', 'İçeriğe geç')}</a>
         <Header locale={l} />
         <main id="main">{children}</main>
         <ContactWidget locale={l} />
         <MobileBar locale={l} />
         <Footer locale={l} />
         <Motion locale={l} />
+        </I18nProvider>
       </body>
     </html>
   );

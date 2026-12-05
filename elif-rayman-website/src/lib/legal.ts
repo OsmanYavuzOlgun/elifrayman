@@ -1,3 +1,5 @@
+import { inLocale } from '@/i18n/server';
+import type { Locale } from '@/i18n/config';
 export type LegalSection = { heading: string; body: string[]; list?: string[] };
 export type LegalDoc = {
   title: string;
@@ -409,3 +411,6 @@ export const legal: Record<'en' | 'tr', { privacy: LegalDoc; cookies: LegalDoc }
     },
   },
 };
+
+/** Legal documents in any language (Turkish text prevails; translations are informative). */
+export const legalFor = (locale: Locale) => inLocale(legal, locale);
