@@ -5,6 +5,9 @@ import { ArrowUpRight, Plus } from 'lucide-react';
 import { imageConfig, clinicConfig, contactConfig, whatsappUrl } from '@/config/site';
 import { getCopy, type Locale } from '@/lib/content';
 import { properNames } from '@/lib/properNames';
+import { ResultsShowcase } from '@/components/Results';
+import { resultsCopy } from '@/lib/results';
+import { txFor, inLocale } from '@/i18n/server';
 
 /**
  * Background-removed portraits (generated locally from the supplied photos), upscaled 2x with
@@ -46,13 +49,13 @@ function Portrait({ img, alt, priority, className }: { img: { src: string; w: nu
 
 export function Hero({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
-  const [l1, l2] = tr ? ['Gülüşünüz.', 'Yolculuğunuz.'] : ['Your smile.', 'Your journey.'];
+  const tr = locale === 'tr'; const tx = txFor(locale);
+  const [l1, l2] = [tx('Your smile.', 'Gülüşünüz.'), tx('Your journey.', 'Yolculuğunuz.')];
   return (
     <section className="hx">
       <div className="hx__figure">
         <div className="hx__halo" aria-hidden="true" />
-        <Image src={cut.coat.src} alt={tr ? 'Diş Hekimi Elif Rayman beyaz önlüğüyle' : 'Dentist Elif Rayman in a white coat'} width={cut.coat.w} height={cut.coat.h} priority unoptimized />
+        <Image src={cut.coat.src} alt={tx('Dentist Elif Rayman in a white coat', 'Diş Hekimi Elif Rayman beyaz önlüğüyle')} width={cut.coat.w} height={cut.coat.h} priority unoptimized />
       </div>
       <div className="hx__head">
         <Kicker>{c.hero.eyebrow}</Kicker>
@@ -87,20 +90,20 @@ export function InfoStrip({ locale }: { locale: Locale }) {
 
 export function AboutSection({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <section className="sec">
       <div className="wrap two two--media">
-        <Portrait img={cut.smile} alt={tr ? 'Elif Rayman diş ipi ile ağız bakımını anlatıyor' : 'Elif Rayman explaining oral hygiene with dental floss'} />
+        <Portrait img={cut.smile} alt={tx('Elif Rayman explaining oral hygiene with dental floss', 'Elif Rayman diş ipi ile ağız bakımını anlatıyor')} />
         <div className="stack">
           <Kicker n="01">{c.about.eyebrow}</Kicker>
           <Title text={c.about.title} className="h-xl" />
           <p className="big-p" data-reveal>{c.about.text}</p>
           <p data-reveal>{c.about.philosophy}</p>
           <div className="facts" data-reveal>
-            <div><strong>2017–2022</strong><small>{properNames(tr ? 'Kırıkkale Üniversitesi' : 'Kırıkkale University')}</small></div>
+            <div><strong>2017–2022</strong><small>{properNames(tx('Kırıkkale University', 'Kırıkkale Üniversitesi'))}</small></div>
             <div><strong>{contactConfig.city}</strong><small>{properNames(contactConfig.country)}</small></div>
-            <div><strong>EN · TR</strong><small>{tr ? 'Uluslararası hasta iletişimi' : 'International patient communication'}</small></div>
+            <div><strong>EN · TR</strong><small>{tx('International patient communication', 'Uluslararası hasta iletişimi')}</small></div>
           </div>
           <Link className="ulink" href={`/${locale}/about`}>{c.about.link} <ArrowUpRight size={16} /></Link>
         </div>
@@ -139,13 +142,34 @@ export function TreatmentsSection({ locale }: { locale: Locale }) {
   );
 }
 
+export function ResultsSection({ locale }: { locale: Locale }) {
+  const t = inLocale(resultsCopy, locale);
+  return (
+    <section className="sec sec--results">
+      <div className="wrap">
+        <div className="head">
+          <div>
+            <Kicker>{t.eyebrow}</Kicker>
+            <Title text={t.homeTitle} className="h-xl" />
+          </div>
+          <div className="head__side" data-reveal>
+            <p className="lead">{t.homeText}</p>
+            <Link className="ulink" href={`/${locale}/results`}>{t.seeAll} <ArrowUpRight size={16} /></Link>
+          </div>
+        </div>
+        <ResultsShowcase locale={locale} />
+      </div>
+    </section>
+  );
+}
+
 export function ApproachSection({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <section className="sec">
       <div className="wrap two two--media">
-        <div className="photo" data-reveal><Image src="/images/doctor/elif-rayman-clinical-treatment-01.jpg" alt={tr ? 'Elif Rayman klinik tedavi sırasında' : 'Elif Rayman during a clinical treatment'} width={854} height={1280} sizes="(max-width: 900px) 90vw, 40vw" /></div>
+        <div className="photo" data-reveal><Image src="/images/doctor/elif-rayman-clinical-treatment-01.jpg" alt={tx('Elif Rayman during a clinical treatment', 'Elif Rayman klinik tedavi sırasında')} width={854} height={1280} sizes="(max-width: 900px) 90vw, 40vw" /></div>
         <div className="stack">
           <Kicker n="03">{c.approach.eyebrow}</Kicker>
           <Title text={c.approach.title} className="h-xl" />
@@ -161,12 +185,12 @@ export function ApproachSection({ locale }: { locale: Locale }) {
 
 export function TourismSection({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <section className="sec sec--alt">
       <div className="wrap">
         <div className="banner" data-reveal>
-          <Image src={imageConfig.tourism} alt={tr ? "İstanbul'da Ortaköy Camii ve Boğaz Köprüsü" : 'Ortaköy Mosque and the Bosphorus Bridge in İstanbul'} fill sizes="(max-width: 1440px) 94vw, 1360px" />
+          <Image src={imageConfig.tourism} alt={tx('Ortaköy Mosque and the Bosphorus Bridge in İstanbul', "İstanbul'da Ortaköy Camii ve Boğaz Köprüsü")} fill sizes="(max-width: 1440px) 94vw, 1360px" />
           <div className="banner__veil" />
           <div className="banner__text">
             <div className="kicker"><b>04</b><span>{c.tourism.eyebrow}</span></div>
@@ -215,7 +239,7 @@ export function JourneySection({ locale }: { locale: Locale }) {
 
 export function ClinicSection({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <section className="sec sec--alt">
       <div className="wrap">
@@ -226,13 +250,13 @@ export function ClinicSection({ locale }: { locale: Locale }) {
           </div>
         </div>
         <div className="clinic">
-          <div className="clinic__img" data-reveal><Image src={imageConfig.clinic} alt={tr ? "Vividenta Dental Kliniği'nin İstanbul Suadiye'deki resepsiyon ve karşılama alanı" : 'Reception area of Vividenta Dental Clinic in Suadiye, İstanbul'} fill sizes="(max-width: 900px) 94vw, 56vw" /></div>
+          <div className="clinic__img" data-reveal><Image src={imageConfig.clinic} alt={tx('Reception area of Vividenta Dental Clinic in Suadiye, İstanbul', "Vividenta Dental Kliniği'nin İstanbul Suadiye'deki resepsiyon ve karşılama alanı")} fill sizes="(max-width: 900px) 94vw, 56vw" /></div>
           <div className="clinic__card" data-reveal data-delay="0.1">
-            <div className="clinic__top"><span>{clinicConfig.name}</span><span>{tr ? `Kuruluş ${clinicConfig.foundedYear}` : `Est. ${clinicConfig.foundedYear}`}</span></div>
+            <div className="clinic__top"><span>{clinicConfig.name}</span><span>{`${tx('Est.', 'Kuruluş')} ${clinicConfig.foundedYear}`}</span></div>
             <p>{c.clinic.text}</p>
             <dl>
-              <div><dt>{tr ? 'Konum' : 'Location'}</dt><dd>{c.clinic.location}</dd></div>
-              <div><dt>{tr ? 'Adres' : 'Address'}</dt><dd>{c.clinic.address}</dd></div>
+              <div><dt>{tx('Location', 'Konum')}</dt><dd>{c.clinic.location}</dd></div>
+              <div><dt>{tx('Address', 'Adres')}</dt><dd>{c.clinic.address}</dd></div>
             </dl>
             <div className="actions">
               <Link className="btn btn--gold" href={`/${locale}/clinic`}><span>{c.actions.clinic}</span></Link>
@@ -265,7 +289,7 @@ export function SupportSection({ locale }: { locale: Locale }) {
 
 export function EducationSection({ locale }: { locale: Locale }) {
   const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <section className="sec sec--alt">
       <div className="wrap two two--media two--flip">
@@ -275,7 +299,7 @@ export function EducationSection({ locale }: { locale: Locale }) {
           <p className="lead" data-reveal>{c.education.text}</p>
           <Link className="ulink" href={`/${locale}/patient-information`}>{c.education.link} <ArrowUpRight size={16} /></Link>
         </div>
-        <Portrait img={cut.model} alt={tr ? 'Elif Rayman diş modeli ile ağız ve diş yapısını anlatıyor' : 'Elif Rayman explaining dental anatomy with a model'} />
+        <Portrait img={cut.model} alt={tx('Elif Rayman explaining dental anatomy with a model', 'Elif Rayman diş modeli ile ağız ve diş yapısını anlatıyor')} />
       </div>
     </section>
   );
@@ -342,6 +366,7 @@ export function HomeSections({ locale }: { locale: Locale }) {
       <InfoStrip locale={locale} />
       <AboutSection locale={locale} />
       <TreatmentsSection locale={locale} />
+      <ResultsSection locale={locale} />
       <ApproachSection locale={locale} />
       <TourismSection locale={locale} />
       <JourneySection locale={locale} />

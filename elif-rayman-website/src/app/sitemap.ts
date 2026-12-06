@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { url } from '@/lib/seo';
+import { url, hreflang } from '@/lib/seo';
+import { locales } from '@/i18n/config';
 
 const lastModified = new Date('2026-11-28');
 const pages: { path: string; priority: number; freq: 'weekly' | 'monthly' | 'yearly' }[] = [
@@ -10,6 +11,7 @@ const pages: { path: string; priority: number; freq: 'weekly' | 'monthly' | 'yea
   { path: '/treatments/dental-implants', priority: 0.8, freq: 'monthly' },
   { path: '/treatments/veneers', priority: 0.8, freq: 'monthly' },
   { path: '/treatments/preventive-care', priority: 0.8, freq: 'monthly' },
+  { path: '/results', priority: 0.8, freq: 'monthly' },
   { path: '/dental-tourism', priority: 0.8, freq: 'monthly' },
   { path: '/patient-journey', priority: 0.6, freq: 'monthly' },
   { path: '/clinic', priority: 0.7, freq: 'monthly' },
@@ -23,11 +25,11 @@ const pages: { path: string; priority: number; freq: 'weekly' | 'monthly' | 'yea
 
 /** Every page in both languages, each entry carrying its hreflang pair. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return pages.flatMap(({ path, priority, freq }) => (['tr', 'en'] as const).map((locale) => ({
+  return pages.flatMap(({ path, priority, freq }) => locales.map((locale) => ({
     url: url(locale, path),
     lastModified,
     changeFrequency: freq,
     priority,
-    alternates: { languages: { en: url('en', path), tr: url('tr', path), 'x-default': url('en', path) } },
+    alternates: { languages: hreflang(path) },
   })));
 }

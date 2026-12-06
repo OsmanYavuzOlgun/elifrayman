@@ -1,6 +1,8 @@
 'use client';
 import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTx } from '@/i18n/client';
+import type { Locale } from '@/i18n/config';
 
 type Theme = 'dark' | 'light';
 const EVT = 'theme:change';
@@ -32,10 +34,10 @@ function useTheme() {
 }
 
 /** Round icon button (desktop header). */
-export function ThemeToggle({ locale }: { locale: 'en' | 'tr' }) {
+export function ThemeToggle({ locale }: { locale: Locale }) {
   const [theme, setTheme] = useTheme();
-  const tr = locale === 'tr';
-  const label = theme === 'light' ? (tr ? 'Koyu temaya geç' : 'Switch to dark theme') : (tr ? 'Açık temaya geç' : 'Switch to light theme');
+  const tr = locale === 'tr'; const tx = useTx();
+  const label = theme === 'light' ? (tx('Switch to dark theme', 'Koyu temaya geç')) : (tx('Switch to light theme', 'Açık temaya geç'));
   return (
     <button className="hd__theme" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={label} title={label}>
       <Moon size={16} className="ico-light" /><Sun size={16} className="ico-dark" />
@@ -44,12 +46,12 @@ export function ThemeToggle({ locale }: { locale: 'en' | 'tr' }) {
 }
 
 /** Minimal segmented sun/moon switch (mobile bar). */
-export function ThemeSwitch({ locale }: { locale: 'en' | 'tr' }) {
+export function ThemeSwitch({ locale }: { locale: Locale }) {
   const [theme, setTheme] = useTheme();
-  const tr = locale === 'tr';
+  const tr = locale === 'tr'; const tx = useTx();
   return (
     // One switch: tapping anywhere flips the theme; the knob slides to the active side.
-    <button className="tswitch" role="switch" aria-checked={theme === 'dark'} aria-label={tr ? 'Koyu tema' : 'Dark theme'}
+    <button className="tswitch" role="switch" aria-checked={theme === 'dark'} aria-label={tx('Dark theme', 'Koyu tema')}
       onClick={() => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light')}>
       <span className="tswitch__knob" aria-hidden="true" />
       <Sun size={12} data-v="light" aria-hidden="true" />

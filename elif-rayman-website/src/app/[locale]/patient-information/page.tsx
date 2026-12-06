@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { metaFor } from '@/lib/pageMeta';
-export async function generateMetadata({ params }: { params: Promise<{ locale: 'en' | 'tr' }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/patient-information'); }
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/patient-information'); }
 import { PageHero, EducationSection, CTASection } from '@/components/SiteSections';
 import { type Locale } from '@/lib/content';
+import { txFor } from '@/i18n/server';
 
 export default async function PatientInformationPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  const { locale } = await params; const tr = locale === 'tr';
+  const { locale } = await params; const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <>
-      <PageHero eyebrow={tr ? 'Hasta bilgilendirme' : 'Patient information'} title={tr ? 'Daha bilinçli sorular için temel bilgiler.' : 'Foundational information for better questions.'} lead={tr ? 'Bu sayfadaki içerik eğitim amaçlıdır ve klinik muayenenin yerini tutmaz. Tedavi uygunluğu, riskleri ve alternatifleri diş hekiminizle değerlendirin.' : 'This information is educational and does not replace a clinical examination. Discuss suitability, risks and alternatives with your dentist.'} />
+      <PageHero eyebrow={tx('Patient information', 'Hasta bilgilendirme')} title={tx('Foundational information for better questions.', 'Daha bilinçli sorular için temel bilgiler.')} lead={tx('This information is educational and does not replace a clinical examination. Discuss suitability, risks and alternatives with your dentist.', 'Bu sayfadaki içerik eğitim amaçlıdır ve klinik muayenenin yerini tutmaz. Tedavi uygunluğu, riskleri ve alternatifleri diş hekiminizle değerlendirin.')} />
       <EducationSection locale={locale} />
       <CTASection locale={locale} />
     </>

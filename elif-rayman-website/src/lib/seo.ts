@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import { clinicConfig, contactConfig } from '@/config/site';
-import type { Locale } from '@/lib/content';
+import { locales, localeInfo, type Locale } from '@/i18n/config';
 
 export const siteUrl = 'https://www.elifrayman.com';
 export const siteName = 'Dt. Elif Rayman';
 
 /** Absolute URL for a locale + path ('' for the home page, '/about' etc.). */
 export const url = (locale: Locale, path = '') => `${siteUrl}/${locale}${path}`;
+
+/** hreflang map for every language + x-default (English). */
+export const hreflang = (path = '') => ({ ...Object.fromEntries(locales.map((l) => [l, url(l, path)])), 'x-default': url('en', path) });
 
 /**
  * Per-page metadata: unique title + description, canonical, hreflang pair (en/tr + x-default),
@@ -21,7 +24,7 @@ export function pageMetadata({ locale, path = '', title, description, type = 'we
     description,
     alternates: {
       canonical,
-      languages: { en: url('en', path), tr: url('tr', path), 'x-default': url('en', path) },
+      languages: hreflang(path),
     },
     openGraph: {
       type,
@@ -29,8 +32,8 @@ export function pageMetadata({ locale, path = '', title, description, type = 'we
       siteName,
       title,
       description,
-      locale: locale === 'tr' ? 'tr_TR' : 'en_GB',
-      alternateLocale: locale === 'tr' ? ['en_GB'] : ['tr_TR'],
+      locale: localeInfo[locale].og,
+      alternateLocale: locales.filter((l) => l !== locale).map((l) => localeInfo[l].og),
     },
     twitter: { card: 'summary_large_image', title, description },
   };
@@ -52,7 +55,7 @@ export function siteGraph(locale: Locale) {
         '@id': websiteId,
         url: siteUrl,
         name: siteName,
-        inLanguage: ['en', 'tr'],
+        inLanguage: [...locales],
         publisher: { '@id': personId },
       },
       {

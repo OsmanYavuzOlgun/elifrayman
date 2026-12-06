@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { type Locale, getCopy } from '@/lib/content';
+import type { Locale } from '@/i18n/config';
+import { useCopy, useTx } from '@/i18n/client';
+import { LangPicker } from './LangPicker';
 import { ThemeToggle } from './ThemeToggle';
 import { MENU_STATE, MENU_TOGGLE } from './MobileBar';
 import { WA_OPEN } from './ContactWidget';
@@ -14,11 +16,9 @@ export function Header({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname() || `/${locale}`;
-  const c = getCopy(locale);
-  const tr = locale === 'tr';
-  const other = locale === 'en' ? 'tr' : 'en';
-  const switchHref = pathname.startsWith(`/${locale}`) ? `/${other}${pathname.slice(3)}` : `/${other}`;
-  const links: [string, string][] = [['', c.nav.home], ['/about', c.nav.about], ['/treatments', c.nav.treatments], ['/dental-tourism', c.nav.tourism], ['/clinic', c.nav.clinic], ['/patient-journey', c.nav.journey], ['/contact', c.nav.contact]];
+  const c = useCopy();
+  const tx = useTx();
+  const links: [string, string][] = [['', c.nav.home], ['/about', c.nav.about], ['/treatments', c.nav.treatments], ['/results', tx('Before & After', 'Önce & Sonra')], ['/dental-tourism', c.nav.tourism], ['/clinic', c.nav.clinic], ['/patient-journey', c.nav.journey], ['/contact', c.nav.contact]];
 
   useEffect(() => { setOpen(false); }, [pathname]);
   // The mobile dock opens/closes this menu; opening WhatsApp closes it.
@@ -47,15 +47,15 @@ export function Header({ locale }: { locale: Locale }) {
   return (
     <>
       <header className="hd" data-scrolled={scrolled}>
-        <Link className="hd__logo" href={`/${locale}`} aria-label={tr ? 'Elif Rayman — ana sayfa' : 'Elif Rayman — home'}>
-          <span className="hd__name"><strong lang="tr">Elif Rayman</strong><small>{locale === 'tr' ? 'Diş Hekimliği & Sağlık Turizmi' : 'Dentistry & Dental Tourism'}</small></span>
+        <Link className="hd__logo" href={`/${locale}`} aria-label={tx('Elif Rayman — home', 'Elif Rayman — ana sayfa')}>
+          <span className="hd__name"><strong lang="tr">Elif Rayman</strong><small>{tx('Dentistry & Dental Tourism', 'Diş Hekimliği & Sağlık Turizmi')}</small></span>
         </Link>
         <div className="hd__tools">
           <Link className="hd__cta" href={`/${locale}/contact`}><span>{c.actions.request}</span></Link>
-          <Link className="hd__locale" href={switchHref} hrefLang={other}>{other.toUpperCase()}</Link>
+          <LangPicker locale={locale} variant="header" />
           <ThemeToggle locale={locale} />
-          <button className="hd__burger" data-open={open} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label={open ? (tr ? 'Menüyü kapat' : 'Close menu') : (tr ? 'Menüyü aç' : 'Open menu')}>
-            <span className="hd__burger-label">{open ? (tr ? 'Kapat' : 'Close') : (tr ? 'Menü' : 'Menu')}</span>
+          <button className="hd__burger" data-open={open} onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="menu" aria-label={open ? (tx('Close menu', 'Menüyü kapat')) : (tx('Open menu', 'Menüyü aç'))}>
+            <span className="hd__burger-label">{open ? (tx('Close', 'Kapat')) : (tx('Menu', 'Menü'))}</span>
             <span className="hd__burger-lines"><i /><i /></span>
           </button>
         </div>
@@ -64,7 +64,7 @@ export function Header({ locale }: { locale: Locale }) {
       <div id="menu" className="menu" data-open={open} aria-hidden={!open} inert={!open}>
         <div className="menu__bg" />
         <div className="menu__grid">
-          <nav className="menu__links" aria-label={tr ? 'Ana menü' : 'Primary navigation'}>
+          <nav className="menu__links" aria-label={tx('Primary navigation', 'Ana menü')}>
             {links.map(([href, label], i) => (
               <Link key={href} href={`/${locale}${href}`} style={{ ['--i' as string]: i }}>
                 <em>{String(i + 1).padStart(2, '0')}</em><span>{label}</span>

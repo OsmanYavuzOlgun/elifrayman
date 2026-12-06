@@ -8,13 +8,14 @@ import { breadcrumbs } from '@/lib/seo';
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> { const { locale } = await params; return metaFor(locale, '/clinic'); }
 import { type Locale, getCopy } from '@/lib/content';
 import { clinicConfig } from '@/config/site';
+import { txFor } from '@/i18n/server';
 
 export default async function ClinicPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  const { locale } = await params; const c = getCopy(locale); const tr = locale === 'tr';
+  const { locale } = await params; const c = getCopy(locale); const tr = locale === 'tr'; const tx = txFor(locale);
   const cards = [
-    { k: tr ? 'Klinik bilgileri' : 'Clinic information', h: clinicConfig.name, p: c.clinic.address },
-    { k: tr ? 'Ziyaret' : 'Visiting', h: tr ? 'Randevu ile' : 'By appointment', p: tr ? 'Ziyaretinizi önceden planlayabilmemiz için gelmeden önce WhatsApp, telefon veya e-posta ile iletişime geçin.' : 'Please get in touch by WhatsApp, phone or email before you come, so your visit can be planned in advance.' },
-    { k: tr ? 'İletişim' : 'Contact the clinic', h: clinicConfig.phoneDisplay, p: clinicConfig.email, href: `tel:${clinicConfig.phone}` },
+    { k: tx('Clinic information', 'Klinik bilgileri'), h: clinicConfig.name, p: c.clinic.address },
+    { k: tx('Visiting', 'Ziyaret'), h: tx('By appointment', 'Randevu ile'), p: tx('Please get in touch by WhatsApp, phone or email before you come, so your visit can be planned in advance.', 'Ziyaretinizi önceden planlayabilmemiz için gelmeden önce WhatsApp, telefon veya e-posta ile iletişime geçin.') },
+    { k: tx('Contact the clinic', 'İletişim'), h: clinicConfig.phoneDisplay, p: clinicConfig.email, href: `tel:${clinicConfig.phone}` },
   ];
   return (
     <>
@@ -29,8 +30,8 @@ export default async function ClinicPage({ params }: { params: Promise<{ locale:
       <section className="sec sec--alt">
         <div className="wrap">
           <div className="head"><div>
-            <div className="kicker" data-reveal><span>{tr ? 'Konum' : 'Location'}</span></div>
-            <Title text={tr ? 'Bağdat Caddesi, Suadiye.' : 'Bağdat Caddesi, Suadiye.'} className="h-xl" />
+            <div className="kicker" data-reveal><span>{tx('Location', 'Konum')}</span></div>
+            <Title text={tx('Bağdat Caddesi, Suadiye.', 'Bağdat Caddesi, Suadiye.')} className="h-xl" />
           </div></div>
           <MapEmbed locale={locale} />
         </div>

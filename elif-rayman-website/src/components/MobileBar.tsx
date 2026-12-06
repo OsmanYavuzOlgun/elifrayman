@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Building2, Menu, MessageCircle, Phone, X, type LucideProps } from 'lucide-react';
-import { type Locale, getCopy } from '@/lib/content';
+import type { Locale } from '@/i18n/config';
+import { useCopy, useTx } from '@/i18n/client';
+import { LangPicker } from './LangPicker';
 import { WA_OPEN } from './ContactWidget';
 import { ThemeSwitch } from './ThemeToggle';
 
@@ -24,12 +26,10 @@ export const MENU_STATE = 'menu:state';
  * Row 1: menu, shortcuts, WhatsApp on the far right. Row 2: language · name · theme.
  */
 export function MobileBar({ locale }: { locale: Locale }) {
-  const c = getCopy(locale);
-  const tr = locale === 'tr';
+  const c = useCopy();
+  const tx = useTx();
   const path = usePathname() || '';
   const base = `/${locale}`;
-  const other = tr ? 'en' : 'tr';
-  const switchHref = path.startsWith(base) ? `/${other}${path.slice(3)}` : `/${other}`;
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -45,11 +45,11 @@ export function MobileBar({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <nav className="dock" aria-label={tr ? 'Hızlı menü' : 'Quick menu'}>
+    <nav className="dock" aria-label={tx('Quick menu', 'Hızlı menü')}>
       <div className="dock__row">
         <button className="dock__item" data-active={menuOpen} onClick={() => window.dispatchEvent(new Event(MENU_TOGGLE))} aria-expanded={menuOpen} aria-controls="menu">
           {menuOpen ? <X size={20} strokeWidth={1.6} /> : <Menu size={20} strokeWidth={1.6} />}
-          <span>{menuOpen ? (tr ? 'Kapat' : 'Close') : (tr ? 'Menü' : 'Menu')}</span>
+          <span>{menuOpen ? (tx('Close', 'Kapat')) : (tx('Menu', 'Menü'))}</span>
         </button>
         {links.map((it) => {
           const active = !menuOpen && path.startsWith(it.href);
@@ -66,7 +66,7 @@ export function MobileBar({ locale }: { locale: Locale }) {
         </button>
       </div>
       <div className="dock__foot">
-        <Link className="dock__lang" href={switchHref} hrefLang={other} aria-label={tr ? 'Switch to English' : 'Türkçeye geç'}>{other.toUpperCase()}</Link>
+        <LangPicker locale={locale} variant="dock" />
         <Link className="dock__brand" href={base} lang="tr">Elif Rayman</Link>
         <ThemeSwitch locale={locale} />
       </div>

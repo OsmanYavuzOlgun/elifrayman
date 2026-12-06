@@ -1,9 +1,10 @@
+import { inLocale } from '@/i18n/server';
 import type { Metadata } from 'next';
 import type { Locale } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 
 /** Unique title (≤ ~60 chars incl. "| Dt. Elif Rayman") and description (~150–160 chars) per page. */
-const META = {
+export const META = {
   '': {
     en: { t: 'Dt. Elif Rayman | Dentist in İstanbul · Dental Tourism in Türkiye', d: 'Dentist Elif Rayman in Suadiye, İstanbul: smile design, dental implants, veneers and preventive care, with clear guidance for international patients visiting Türkiye.', abs: true },
     tr: { t: 'Dt. Elif Rayman | İstanbul Diş Hekimi · Sağlık Turizmi', d: 'Diş Hekimi Elif Rayman, İstanbul Suadiye: gülüş tasarımı, diş implantı, lamina veneer ve koruyucu bakım hakkında bilgi; uluslararası hastalar için sağlık turizmi rehberi.', abs: true },
@@ -15,6 +16,10 @@ const META = {
   '/treatments': {
     en: { t: 'Dental Treatments in İstanbul', d: 'Clear information on smile design, dental implants, veneers and preventive care in İstanbul. Suitability is always decided after an appropriate clinical assessment.' },
     tr: { t: 'İstanbul’da Diş Tedavileri', d: 'Gülüş tasarımı, diş implantı, lamina veneer ve koruyucu bakım hakkında açık bilgiler. Tedavi uygunluğu her zaman klinik değerlendirme sonrasında belirlenir.' },
+  },
+  '/results': {
+    en: { t: 'Before & After — Real Patient Results', d: 'Before and after photos from Dt. Elif Rayman’s own patients in İstanbul: smile design, aesthetic fillings, scaling and gap closure. Drag to compare each case.' },
+    tr: { t: 'Önce & Sonra — Gerçek Hasta Sonuçları', d: 'Dt. Elif Rayman’ın İstanbul’daki kendi hastalarından önce ve sonra fotoğrafları: gülüş tasarımı, estetik dolgu, diş taşı temizliği ve diastema kapatma.' },
   },
   '/dental-tourism': {
     en: { t: 'Dental Tourism in İstanbul, Türkiye', d: 'Planning dental care in İstanbul from abroad? Understand each step, from the first enquiry and assessment to travel planning and follow-up communication.' },
@@ -49,6 +54,6 @@ const META = {
 export type MetaPath = keyof typeof META;
 
 export function metaFor(locale: Locale, path: MetaPath): Metadata {
-  const m = META[path][locale] as { t: string; d: string; abs?: boolean };
+  const m = inLocale(META[path] as unknown as { en: { t: string; d: string; abs?: boolean }; tr: { t: string; d: string; abs?: boolean } }, locale);
   return pageMetadata({ locale, path, title: m.t, description: m.d, absoluteTitle: !!m.abs });
 }
