@@ -1,23 +1,9 @@
-// Patient-information content for treatment pages (EN + TR).
-// Educational, general information only. No guarantees, prices or success rates.
+import { treatmentSlugs } from './treatmentIds';
+import type { TreatmentSlug } from './treatmentIds';
+import type { TreatmentContent } from '@/types/treatments';
 
-export type TreatmentSlug = 'smile-design' | 'dental-implants' | 'veneers' | 'preventive-care';
-
-export const treatmentSlugs: TreatmentSlug[] = ['smile-design', 'dental-implants', 'veneers', 'preventive-care'];
-
-export type TreatmentContent = {
-  title: string;
-  metaTitle: string;
-  metaDescription: string;
-  lead: string;
-  overview: string[];
-  suitableFor: string[];
-  steps: { title: string; body: string }[];
-  facts: { label: string; value: string }[];
-  aftercare: string[];
-  considerations: string[];
-  faqs: { q: string; a: string }[];
-};
+export { treatmentSlugs };
+export type { TreatmentSlug, TreatmentContent };
 
 const en: Record<TreatmentSlug, TreatmentContent> = {
   'smile-design': {
@@ -25,8 +11,7 @@ const en: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'Smile Design in İstanbul | Dt. Elif Rayman',
     metaDescription:
       'Smile design in İstanbul with Dt. Elif Rayman: how tooth shape, colour and proportions are planned, which treatments may be involved and what to expect.',
-    lead:
-      'Smile design is a planning process that looks at your teeth, gums, lips and face together, so that any treatment you choose is guided by a clear, shared picture of the result you are aiming for.',
+    lead: 'Smile design is a planning process that looks at your teeth, gums, lips and face together, so that any treatment you choose is guided by a clear, shared picture of the result you are aiming for.',
     overview: [
       'Rather than a single procedure, smile design is a way of planning. It starts with a careful look at the health of your teeth and gums, then considers the shape, size, colour and proportions of your teeth in relation to your lips, your facial features and the way you speak and smile. Photographs, intraoral scans or models are often used so that the plan can be discussed visually.',
       'Depending on what the examination shows and what you would like to change, a plan may include one or more treatments such as professional whitening, composite bonding, veneers or crowns, orthodontic alignment or gum contouring. In some cases a trial version, often called a mock-up, can be placed temporarily on the teeth so you can see and feel the proposed shape before anything is finalised.',
@@ -117,8 +102,7 @@ const en: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'Dental Implants in İstanbul | Dt. Elif Rayman',
     metaDescription:
       'Dental implants in İstanbul: how an implant replaces a missing tooth root, the healing period, when bone grafting may be needed and what aftercare involves.',
-    lead:
-      'A dental implant is a small titanium post placed in the jawbone to replace the root of a missing tooth. Once it has healed, it can support a crown, a bridge or a denture.',
+    lead: 'A dental implant is a small titanium post placed in the jawbone to replace the root of a missing tooth. Once it has healed, it can support a crown, a bridge or a denture.',
     overview: [
       'When a tooth is lost, the gap can affect chewing, speech and the position of neighbouring teeth, and the bone in that area tends to shrink over time. An implant is one of several ways to replace a missing tooth. It is placed into the bone under local anaesthesia and acts as an artificial root.',
       'After placement, the bone gradually bonds to the implant surface, a process called osseointegration. This healing period is commonly measured in months and varies with the location in the mouth, the quality and quantity of bone and your general health. Once the implant is stable, a custom crown or other restoration is attached. In some situations a temporary tooth can be fitted earlier, but this depends on clinical conditions.',
@@ -209,8 +193,7 @@ const en: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'Veneers in İstanbul | Dt. Elif Rayman',
     metaDescription:
       'Porcelain and composite veneers in İstanbul: what veneers can change, how much tooth preparation may be needed, who may be suitable and how to care for them.',
-    lead:
-      'Veneers are thin layers of porcelain or composite resin bonded to the front surface of teeth to change their shape, colour or proportions.',
+    lead: 'Veneers are thin layers of porcelain or composite resin bonded to the front surface of teeth to change their shape, colour or proportions.',
     overview: [
       'Veneers are used to improve the appearance of front teeth that are discoloured, chipped, worn, slightly misaligned or uneven in size. Porcelain (laminate) veneers are made in a dental laboratory and are known for their stain resistance and natural translucency. Composite veneers are built up directly on the tooth, often in a single visit, and are easier to repair, though they may need polishing or renewal sooner.',
       'To make room for the veneer and to achieve a natural contour, some enamel is often removed from the front of the tooth. The amount varies with the case and can sometimes be very small, but enamel does not grow back, so this step is irreversible. In selected situations little or no preparation is needed. Your dentist will explain what is planned for your teeth before you decide.',
@@ -300,8 +283,7 @@ const en: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'Preventive Dental Care in İstanbul | Dt. Elif Rayman',
     metaDescription:
       'Preventive dental care in İstanbul: check-ups, professional cleaning, fluoride, fissure sealants and daily habits that help keep teeth and gums healthy.',
-    lead:
-      'Preventive care aims to keep teeth and gums healthy and to spot problems early, when they are usually simpler to manage.',
+    lead: 'Preventive care aims to keep teeth and gums healthy and to spot problems early, when they are usually simpler to manage.',
     overview: [
       'Many dental problems, including tooth decay and gum disease, develop gradually and may cause no symptoms at first. Regular check-ups allow your dentist to look for early signs, monitor existing fillings and restorations, and give advice tailored to your mouth and lifestyle.',
       'Professional cleaning removes plaque and tartar from areas that are hard to reach with a toothbrush, particularly along and below the gum line. Depending on your risk, preventive care may also include fluoride applications to strengthen enamel and fissure sealants, which are thin protective coatings placed on the grooves of back teeth, most often in children and teenagers.',
@@ -393,8 +375,7 @@ const tr: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'İstanbul’da Gülüş Tasarımı | Dt. Elif Rayman',
     metaDescription:
       'İstanbul’da gülüş tasarımı: dişlerin biçimi, rengi ve oranlarının nasıl planlandığı, sürece hangi tedavilerin dahil olabileceği ve sizi neler beklediği.',
-    lead:
-      'Gülüş tasarımı; dişlerinizi, diş etlerinizi, dudaklarınızı ve yüz hatlarınızı bir bütün olarak değerlendiren bir planlama sürecidir. Böylece seçeceğiniz her tedavi, birlikte belirlediğimiz net bir hedefe göre şekillenir.',
+    lead: 'Gülüş tasarımı; dişlerinizi, diş etlerinizi, dudaklarınızı ve yüz hatlarınızı bir bütün olarak değerlendiren bir planlama sürecidir. Böylece seçeceğiniz her tedavi, birlikte belirlediğimiz net bir hedefe göre şekillenir.',
     overview: [
       'Gülüş tasarımı tek başına bir işlem değil, bir planlama yaklaşımıdır. Süreç, diş ve diş eti sağlığınızın dikkatle incelenmesiyle başlar. Ardından dişlerinizin biçimi, boyu, rengi ve birbirine olan oranları; dudaklarınız, yüz hatlarınız, konuşmanız ve gülüşünüzle birlikte ele alınır. Planın görsel olarak konuşulabilmesi için çoğu zaman fotoğraf, ağız içi tarama ya da ölçüden yararlanılır.',
       'Muayene bulgularına ve değiştirmek istediklerinize göre plan; profesyonel diş beyazlatma, kompozit bonding, lamina veneer ya da kron, ortodontik tedavi veya diş eti şekillendirme gibi bir ya da birden fazla tedaviyi içerebilir. Bazı durumlarda, “mock-up” adı verilen deneme modeli dişlerin üzerine geçici olarak uygulanır; böylece önerilen formu kesinleşmeden önce görebilir ve hissedebilirsiniz.',
@@ -485,8 +466,7 @@ const tr: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'İstanbul’da Diş İmplantı | Dt. Elif Rayman',
     metaDescription:
       'İstanbul’da diş implantı: implantın eksik diş kökünün yerini nasıl aldığı, iyileşme süreci, kemik greftinin ne zaman gerekebileceği ve tedavi sonrası bakım.',
-    lead:
-      'Diş implantı, eksik bir dişin kökünün yerine çene kemiğine yerleştirilen küçük bir titanyum vidadır. İyileşme tamamlandıktan sonra üzerine kron, köprü ya da protez yapılabilir.',
+    lead: 'Diş implantı, eksik bir dişin kökünün yerine çene kemiğine yerleştirilen küçük bir titanyum vidadır. İyileşme tamamlandıktan sonra üzerine kron, köprü ya da protez yapılabilir.',
     overview: [
       'Bir diş kaybedildiğinde oluşan boşluk; çiğneme ve konuşmayı, komşu dişlerin konumunu etkileyebilir ve o bölgedeki kemik zamanla erime eğilimi gösterir. İmplant, eksik dişin yerine konmasında kullanılan seçeneklerden biridir. Lokal anestezi altında kemiğe yerleştirilir ve yapay bir diş kökü görevi görür.',
       'Yerleştirildikten sonra kemik, implant yüzeyiyle zamanla kaynaşır; bu sürece osseointegrasyon denir. İyileşme süresi çoğunlukla aylarla ifade edilir ve implantın ağız içindeki konumuna, kemiğin kalitesi ve miktarına ve genel sağlık durumunuza göre değişir. İmplant yeterince sağlamlaştığında üzerine size özel hazırlanan kron ya da başka bir restorasyon takılır. Bazı durumlarda daha erken bir aşamada geçici diş yapılabilir; ancak bu, klinik koşullara bağlıdır.',
@@ -577,8 +557,7 @@ const tr: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'İstanbul’da Lamina Veneer | Dt. Elif Rayman',
     metaDescription:
       'İstanbul’da porselen ve kompozit lamina veneer: neleri değiştirebileceği, ne kadar diş hazırlığı gerekebileceği, kimlere uygun olabileceği ve bakımı.',
-    lead:
-      'Lamina veneer; dişlerin biçimini, rengini ya da oranlarını değiştirmek için ön yüzeylerine yapıştırılan ince porselen ya da kompozit katmanlardır.',
+    lead: 'Lamina veneer; dişlerin biçimini, rengini ya da oranlarını değiştirmek için ön yüzeylerine yapıştırılan ince porselen ya da kompozit katmanlardır.',
     overview: [
       'Lamina veneerler, renk değişikliği olan, kırılmış, aşınmış, hafif çapraşık ya da boyutları uyumsuz ön dişlerin görünümünü iyileştirmek için kullanılır. Porselen lamina veneerler diş laboratuvarında hazırlanır; renk değişimine karşı dirençleri ve doğal ışık geçirgenlikleriyle bilinirler. Kompozit veneerler ise doğrudan diş üzerinde, çoğu zaman tek seansta şekillendirilir; onarımları daha kolaydır ancak daha erken cila ya da yenileme gerektirebilirler.',
       'Veneere yer açmak ve doğal bir form elde etmek için dişin ön yüzeyinden çoğu zaman bir miktar mine dokusu aşındırılır. Bu miktar vakaya göre değişir ve bazen oldukça azdır; ancak mine dokusu kendini yenilemediği için bu işlem geri alınamaz. Bazı uygun durumlarda çok az aşındırma ya da hiç aşındırma gerekmeyebilir. Karar vermeden önce dişleriniz için ne planlandığı size ayrıntılı olarak anlatılır.',
@@ -668,8 +647,7 @@ const tr: Record<TreatmentSlug, TreatmentContent> = {
     metaTitle: 'İstanbul’da Koruyucu Diş Bakımı | Dt. Elif Rayman',
     metaDescription:
       'İstanbul’da koruyucu diş bakımı: düzenli kontroller, profesyonel diş temizliği, florür, fissür örtücü ve dişlerinizi korumaya yardımcı günlük alışkanlıklar.',
-    lead:
-      'Koruyucu bakımın amacı, dişlerinizi ve diş etlerinizi sağlıklı tutmak ve sorunları henüz başlangıç aşamasındayken, çoğu zaman daha kolay ele alınabildiği dönemde fark etmektir.',
+    lead: 'Koruyucu bakımın amacı, dişlerinizi ve diş etlerinizi sağlıklı tutmak ve sorunları henüz başlangıç aşamasındayken, çoğu zaman daha kolay ele alınabildiği dönemde fark etmektir.',
     overview: [
       'Diş çürüğü ve diş eti hastalığı gibi pek çok sorun yavaş gelişir ve başlangıçta hiçbir belirti vermeyebilir. Düzenli kontroller sayesinde hekiminiz erken belirtileri fark edebilir, mevcut dolgu ve restorasyonlarınızı takip edebilir ve ağız yapınıza ve yaşam tarzınıza uygun öneriler sunabilir.',
       'Profesyonel diş temizliği; diş fırçasının ulaşmakta zorlandığı, özellikle diş eti kenarı ve altındaki bölgelerde biriken plak ve diş taşını temizler. Risk durumunuza göre koruyucu bakım, mineyi güçlendirmek için florür uygulamasını ve en çok çocuk ve gençlerde, azı dişlerinin çiğneme yüzeyindeki oluklara uygulanan ince koruyucu bir kaplama olan fissür örtücüyü de içerebilir.',

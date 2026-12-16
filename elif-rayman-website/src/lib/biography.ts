@@ -8,9 +8,12 @@ export const biography = {
       'Mesleki pratiğinde estetik, fonksiyon ve biyolojik uyumu bir bütün olarak değerlendiren; doğal sonuçları, uzun dönemli ağız sağlığını ve hasta konforunu ön planda tutan bir yaklaşım benimsemektedir. Etik değerlere bağlılık, şeffaf hasta bilgilendirmesi ve güvene dayalı hekim-hasta ilişkisi, mesleki anlayışının temel unsurlarını oluşturmaktadır.',
       'Diş hekimliğindeki beşinci meslek yılında özel klinik bünyesinde hasta kabulüne devam eden Diş Hekimi Elif Nur Rayman, mesleki bilgi ve deneyimini sürekli geliştirerek çağdaş diş hekimliği standartları doğrultusunda nitelikli, güvenilir ve sürdürülebilir sağlık hizmeti sunmayı amaçlamaktadır.',
     ],
-    preview: 'Ankara Gazi Anadolu Lisesi ve Kırıkkale Üniversitesi Diş Hekimliği Fakültesi mezunu Diş Hekimi Elif Nur Rayman, Amsterdam’da özel bir diş kliniğinde gerçekleştirdiği stajla uluslararası klinik deneyim kazanmıştır.',
-    philosophy: 'Bilimsel kanıta dayalı, kişiselleştirilmiş tedavi planlarıyla estetik, fonksiyon ve biyolojik uyumu birlikte değerlendirir; doğal sonuçları, uzun dönemli ağız sağlığını ve hasta konforunu ön planda tutar.',
-    portraitAlt: 'Diş Hekimi Elif Nur Rayman, pembe klinik kıyafetiyle diş modeli ve arayüz fırçası tutarken',
+    preview:
+      'Ankara Gazi Anadolu Lisesi ve Kırıkkale Üniversitesi Diş Hekimliği Fakültesi mezunu Diş Hekimi Elif Nur Rayman, Amsterdam’da özel bir diş kliniğinde gerçekleştirdiği stajla uluslararası klinik deneyim kazanmıştır.',
+    philosophy:
+      'Bilimsel kanıta dayalı, kişiselleştirilmiş tedavi planlarıyla estetik, fonksiyon ve biyolojik uyumu birlikte değerlendirir; doğal sonuçları, uzun dönemli ağız sağlığını ve hasta konforunu ön planda tutar.',
+    portraitAlt:
+      'Diş Hekimi Elif Nur Rayman, pembe klinik kıyafetiyle diş modeli ve arayüz fırçası tutarken',
   },
   en: {
     title: 'Dentist Elif Nur Rayman',
@@ -21,8 +24,11 @@ export const biography = {
       'In her clinical practice, she considers aesthetics, function and biological compatibility together, prioritising natural results, long-term oral health and patient comfort. Commitment to ethical values, transparent patient information and a relationship of trust between dentist and patient are central to her professional approach.',
       'Now in her fifth year of dental practice, Dentist Elif Nur Rayman continues to see patients in a private clinic. By continually developing her professional knowledge and experience, she aims to provide high-quality, reliable and sustainable healthcare in line with contemporary standards of dentistry.',
     ],
-    preview: 'A graduate of Ankara Gazi Anatolian High School and Kırıkkale University’s Faculty of Dentistry, Dentist Elif Nur Rayman gained international clinical experience through an internship at a private dental clinic in Amsterdam.',
-    philosophy: 'Her approach combines evidence-based, personalised treatment planning with aesthetics, function and biological compatibility, prioritising natural results, long-term oral health and patient comfort.',
-    portraitAlt: 'Dentist Elif Nur Rayman in pink clinical attire holding a dental model and an interdental brush',
+    preview:
+      'A graduate of Ankara Gazi Anatolian High School and Kırıkkale University’s Faculty of Dentistry, Dentist Elif Nur Rayman gained international clinical experience through an internship at a private dental clinic in Amsterdam.',
+    philosophy:
+      'Her approach combines evidence-based, personalised treatment planning with aesthetics, function and biological compatibility, prioritising natural results, long-term oral health and patient comfort.',
+    portraitAlt:
+      'Dentist Elif Nur Rayman in pink clinical attire holding a dental model and an interdental brush',
   },
 };

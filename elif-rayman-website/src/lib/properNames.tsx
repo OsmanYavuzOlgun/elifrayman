@@ -11,5 +11,13 @@ export function properNames(text: ReactNode): ReactNode {
   if (typeof text !== 'string') return text;
   const parts = text.split(NAMES);
   if (parts.length === 1) return text;
-  return parts.map((p, i) => (i % 2 ? <span lang="tr" key={i}>{p}</span> : <Fragment key={i}>{p}</Fragment>));
+  return parts.map((p, i) =>
+    i % 2 ? (
+      <span lang="tr" key={i}>
+        {p}
+      </span>
+    ) : (
+      <Fragment key={i}>{p}</Fragment>
+    ),
+  );
 }

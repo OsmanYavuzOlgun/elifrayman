@@ -18,11 +18,15 @@ export function middleware(req: NextRequest) {
   if (saved && isLocale(saved)) locale = saved;
   else {
     const accept = req.headers.get('accept-language') ?? '';
-    const ranked = accept.split(',').map((part, i) => {
-      const [tag, ...params] = part.trim().toLowerCase().split(';');
-      const q = Number(params.find((p) => p.trim().startsWith('q='))?.split('=')[1] ?? 1);
-      return { base: tag.split('-')[0], q: Number.isFinite(q) ? q : 0, i };
-    }).filter((x) => x.base && x.q > 0).sort((a, b) => b.q - a.q || a.i - b.i);
+    const ranked = accept
+      .split(',')
+      .map((part, i) => {
+        const [tag, ...params] = part.trim().toLowerCase().split(';');
+        const q = Number(params.find((p) => p.trim().startsWith('q='))?.split('=')[1] ?? 1);
+        return { base: tag.split('-')[0], q: Number.isFinite(q) ? q : 0, i };
+      })
+      .filter((x) => x.base && x.q > 0)
+      .sort((a, b) => b.q - a.q || a.i - b.i);
     const hit = ranked.find((x) => isLocale(x.base));
     if (hit) locale = hit.base as Locale;
   }
@@ -35,5 +39,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Skip Next internals, metadata routes and any file with an extension.
-  matcher: ['/((?!_next|api|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|icon|apple-icon|opengraph-image|twitter-image|.*\\..*).*)'],
+  matcher: [
+    '/((?!_next|api|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|icon|apple-icon|opengraph-image|twitter-image|.*\\..*).*)',
+  ],
 };
