@@ -15,9 +15,9 @@ import { PatientsSection } from '@/components/PatientsSection';
  * lanczos + light sharpening for retina. Served as-is (unoptimized) to avoid a second lossy pass.
  */
 const cut = {
-  smile: { src: '/images/doctor/cutout/white-coat-portrait@2x.webp', w: 1590, h: 2020 },
+  smile: { src: '/images/doctor/cutout/white-coat-portrait@2x-2.png', w: 1590, h: 2020 },
   coat: { src: '/images/doctor/clinical-treatment-02@2x.png', w: 1024, h: 1536 },
-  model: { src: '/images/doctor/cutout/oral-health@2x.webp', w: 1496, h: 2026 },
+  model: { src: '/images/doctor/cutout/white-coat-portrait@2x.png', w: 1496, h: 2026 },
 };
 const slugs = ['smile-design', 'dental-implants', 'veneers', 'preventive-care'];
 
