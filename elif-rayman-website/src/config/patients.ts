@@ -1,10 +1,6 @@
-export type PatientPhoto = {
-  id: string;
-  src: string;
-  alt: { en: string; tr: string };
-  placeholder: boolean;
-  approvedForPublication: boolean;
-};
+import type { PatientPhoto } from '@/types/patients';
+
+export type { PatientPhoto } from '@/types/patients';
 
 export const patientPhotos: PatientPhoto[] = Array.from({ length: 20 }, (_, index) => ({
   id: `placeholder-${String(index + 1).padStart(2, '0')}`,

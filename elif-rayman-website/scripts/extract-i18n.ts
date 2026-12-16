@@ -9,30 +9,43 @@ import { join } from 'node:path';
 import { copy } from '../src/lib/copy';
 import { treatments } from '../src/lib/treatments';
 import { resultsCopy, resultCategories, results } from '../src/lib/results';
-import { T, TOPICS, DETAILS, COMMON, TRAVEL } from '../src/components/EnquiryForm';
+import { T, TOPICS, DETAILS, COMMON, TRAVEL } from '../src/config/enquiry';
 import { legal } from '../src/lib/legal';
 import { META } from '../src/lib/pageMeta';
 import { treatmentLabels } from '../src/lib/treatmentLabels';
 
 const keep = (s: string) => /\p{L}/u.test(s) && !/^(\/|https?:|#)/.test(s) && s.trim().length > 0;
 function walk(v: unknown, out: Set<string>, skipKeys: string[] = []) {
-  if (typeof v === 'string') { if (keep(v)) out.add(v); return; }
-  if (Array.isArray(v)) { v.forEach((x) => walk(x, out, skipKeys)); return; }
+  if (typeof v === 'string') {
+    if (keep(v)) out.add(v);
+    return;
+  }
+  if (Array.isArray(v)) {
+    v.forEach((x) => walk(x, out, skipKeys));
+    return;
+  }
   if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) {
     for (const [k, x] of Object.entries(v)) if (!skipKeys.includes(k)) walk(x, out, skipKeys);
   }
 }
 /** English side of {en, tr} pairs found anywhere in a structure. */
 function walkPairs(v: unknown, out: Set<string>) {
-  if (Array.isArray(v)) { v.forEach((x) => walkPairs(x, out)); return; }
+  if (Array.isArray(v)) {
+    v.forEach((x) => walkPairs(x, out));
+    return;
+  }
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
-    for (const k of ['en', 'phEn']) if (typeof o[k] === 'string' && keep(o[k] as string)) out.add(o[k] as string);
-    for (const [k, x] of Object.entries(o)) if (typeof x === 'object') walkPairs(x, out);
+    for (const k of ['en', 'phEn'])
+      if (typeof o[k] === 'string' && keep(o[k] as string)) out.add(o[k] as string);
+    for (const x of Object.values(o)) if (typeof x === 'object') walkPairs(x, out);
   }
 }
 function files(dir: string): string[] {
-  return readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []; });
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : [];
+  });
 }
 /** First argument of tx('…', …) calls, parsed as JS string literals. */
 function txLiterals(file: string): string[] {
@@ -45,29 +58,41 @@ function txLiterals(file: string): string[] {
 
 const ui = new Set<string>();
 const content = new Set<string>();
-const clientFiles = files('src/components').filter((f) => readFileSync(f, 'utf8').startsWith("'use client'"));
-const serverFiles = [...files('src/app'), ...files('src/components')].filter((f) => !clientFiles.includes(f));
+const clientFiles = files('src/components').filter((f) =>
+  readFileSync(f, 'utf8').startsWith("'use client'"),
+);
+const serverFiles = [...files('src/app'), ...files('src/components'), ...files('src/lib')].filter(
+  (f) => !clientFiles.includes(f),
+);
 
-walk(copy.en.nav, ui); walk(copy.en.actions, ui); copy.en.treatments.list.forEach((t) => ui.add(t.title));
+walk(copy.en.nav, ui);
+walk(copy.en.actions, ui);
+copy.en.treatments.list.forEach((t) => ui.add(t.title));
 walk(resultsCopy.en, ui);
 Object.values(resultCategories).forEach((c) => ui.add(c.en));
 results.forEach((r) => ui.add(r.view.en));
-walk(T.en, ui); walkPairs(TOPICS, ui); walkPairs(DETAILS, ui); walkPairs(COMMON, ui); walkPairs(TRAVEL, ui);
+walk(T.en, ui);
+walkPairs(TOPICS, ui);
+walkPairs(DETAILS, ui);
+walkPairs(COMMON, ui);
+walkPairs(TRAVEL, ui);
 clientFiles.forEach((f) => txLiterals(f).forEach((s) => keep(s) && ui.add(s)));
 
-walk(copy.en, content);
+walk(copy.en, content, ['id']);
 walk(treatments.en, content);
 walk(treatmentLabels.en, content);
 serverFiles.forEach((f) => txLiterals(f).forEach((s) => keep(s) && content.add(s)));
 
 walk(legal.en, content);
-Object.values(META).forEach((m) => { content.add(m.en.t); content.add(m.en.d); });
-const layout = readFileSync('src/app/[locale]/layout.tsx', 'utf8');
-const homeEn = layout.match(/en: \{\s*title: '([^']+)',\s*description: '([^']+)'/);
-if (homeEn) { content.add(homeEn[1]); content.add(homeEn[2]); }
+Object.values(META).forEach((m) => {
+  content.add(m.en.t);
+  content.add(m.en.d);
+});
 
 for (const s of ui) content.delete(s);
 writeFileSync('src/i18n/phrases/en.ui.json', JSON.stringify([...ui], null, 1) + '\n');
 writeFileSync('src/i18n/phrases/en.content.json', JSON.stringify([...content], null, 1) + '\n');
 const words = (set: Set<string>) => [...set].join(' ').split(/\s+/).length;
-console.log(`ui: ${ui.size} strings / ${words(ui)} words; content: ${content.size} strings / ${words(content)} words`);
+console.log(
+  `ui: ${ui.size} strings / ${words(ui)} words; content: ${content.size} strings / ${words(content)} words`,
+);

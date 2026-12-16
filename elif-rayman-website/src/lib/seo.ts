@@ -9,14 +9,29 @@ export const siteName = 'Dt. Elif Rayman';
 export const url = (locale: Locale, path = '') => `${siteUrl}/${locale}${path}`;
 
 /** hreflang map for every language + x-default (English). */
-export const hreflang = (path = '') => ({ ...Object.fromEntries(locales.map((l) => [l, url(l, path)])), 'x-default': url('en', path) });
+export const hreflang = (path = '') => ({
+  ...Object.fromEntries(locales.map((l) => [l, url(l, path)])),
+  'x-default': url('en', path),
+});
 
 /**
  * Per-page metadata: unique title + description, canonical, hreflang pair (en/tr + x-default),
  * Open Graph and Twitter. The share image comes from app/[locale]/opengraph-image.tsx.
  */
-export function pageMetadata({ locale, path = '', title, description, type = 'website', absoluteTitle = false }: {
-  locale: Locale; path?: string; title: string; description: string; type?: 'website' | 'article'; absoluteTitle?: boolean;
+export function pageMetadata({
+  locale,
+  path = '',
+  title,
+  description,
+  type = 'website',
+  absoluteTitle = false,
+}: {
+  locale: Locale;
+  path?: string;
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  absoluteTitle?: boolean;
 }): Metadata {
   const canonical = url(locale, path);
   return {
@@ -68,7 +83,10 @@ export function siteGraph(locale: Locale) {
         image: `${siteUrl}/images/doctor/elif-rayman-clinical-treatment-02.jpg`,
         email: `mailto:${contactConfig.email}`,
         telephone: contactConfig.phone,
-        alumniOf: { '@type': 'CollegeOrUniversity', name: 'Kırıkkale Üniversitesi Diş Hekimliği Fakültesi' },
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Kırıkkale Üniversitesi Diş Hekimliği Fakültesi',
+        },
         knowsLanguage: ['tr', 'en'],
         worksFor: { '@id': clinicId },
         sameAs: [contactConfig.linkedin, contactConfig.professionalProfile],
@@ -104,15 +122,24 @@ export function breadcrumbs(locale: Locale, items: { name: string; path: string 
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: all.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: url(locale, it.path) })),
+    itemListElement: all.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      item: url(locale, it.path),
+    })),
   };
 }
 
-export function faqPage(items: { q: string; a: string }[]) {
+export function faqPage(items: readonly { q: string; a: string }[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: items.map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
+    mainEntity: items.map((it) => ({
+      '@type': 'Question',
+      name: it.q,
+      acceptedAnswer: { '@type': 'Answer', text: it.a },
+    })),
   };
 }
 
@@ -127,6 +154,9 @@ export function medicalPage(locale: Locale, path: string, name: string, descript
     lastReviewed: '2026-11-28',
     reviewedBy: { '@id': personId },
     about: { '@type': 'MedicalProcedure', name },
-    audience: { '@type': 'PeopleAudience', audienceType: locale === 'tr' ? 'Hastalar' : 'Patients' },
+    audience: {
+      '@type': 'PeopleAudience',
+      audienceType: locale === 'tr' ? 'Hastalar' : 'Patients',
+    },
   };
 }

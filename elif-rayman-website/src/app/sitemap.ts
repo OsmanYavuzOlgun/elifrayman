@@ -25,11 +25,13 @@ const pages: { path: string; priority: number; freq: 'weekly' | 'monthly' | 'yea
 
 /** Every page in both languages, each entry carrying its hreflang pair. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return pages.flatMap(({ path, priority, freq }) => locales.map((locale) => ({
-    url: url(locale, path),
-    lastModified,
-    changeFrequency: freq,
-    priority,
-    alternates: { languages: hreflang(path) },
-  })));
+  return pages.flatMap(({ path, priority, freq }) =>
+    locales.map((locale) => ({
+      url: url(locale, path),
+      lastModified,
+      changeFrequency: freq,
+      priority,
+      alternates: { languages: hreflang(path) },
+    })),
+  );
 }

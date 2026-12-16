@@ -35,3 +35,15 @@ export const localizedImageAlt = {
   },
 } as const;
 
+/** Supplied portraits are served unoptimized, preserving their original files. */
+export const doctorPortraits = {
+  smile: { src: '/images/doctor/cutout/white-coat-portrait@2x-2.png', w: 1590, h: 2020 },
+  coat: { src: '/images/doctor/clinical-treatment-02@2x.png', w: 1024, h: 1536 },
+  model: { src: '/images/doctor/cutout/white-coat-portrait@2x.png', w: 1496, h: 2026 },
+};
+
+export const craftImages = [
+  { src: '/images/results/craft-3.webp', w: 1500, h: 1000, captionIndex: 2 },
+  { src: '/images/results/craft-1.webp', w: 737, h: 921, captionIndex: 0 },
+  { src: '/images/results/craft-2.webp', w: 702, h: 878, captionIndex: 1 },
+];

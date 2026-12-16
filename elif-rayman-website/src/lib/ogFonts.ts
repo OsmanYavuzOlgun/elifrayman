@@ -6,9 +6,12 @@ export async function ogFonts() {
   const dir = join(process.cwd(), 'src/assets/fonts');
   const load = (f: string) => readFile(join(dir, f));
   const [bn, bnx, bi, bix, m, mx] = await Promise.all([
-    load('BodoniModa-normal-latin.woff'), load('BodoniModa-normal-latin-ext.woff'),
-    load('BodoniModa-italic-latin.woff'), load('BodoniModa-italic-latin-ext.woff'),
-    load('Manrope-normal-latin.woff'), load('Manrope-normal-latin-ext.woff'),
+    load('BodoniModa-normal-latin.woff'),
+    load('BodoniModa-normal-latin-ext.woff'),
+    load('BodoniModa-italic-latin.woff'),
+    load('BodoniModa-italic-latin-ext.woff'),
+    load('Manrope-normal-latin.woff'),
+    load('Manrope-normal-latin-ext.woff'),
   ]);
   return [
     { name: 'Bodoni', data: bn, weight: 500 as const, style: 'normal' as const },

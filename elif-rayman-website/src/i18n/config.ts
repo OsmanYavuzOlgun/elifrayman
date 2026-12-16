@@ -2,13 +2,30 @@
  * Site languages. English and Turkish are written by hand; every other language is a phrase
  * dictionary (i18n/phrases/<code>.ui.json + <code>.content.json) keyed by the English source text.
  */
-export const locales = ['en', 'tr', 'de', 'fr', 'es', 'it', 'nl', 'pl', 'ro', 'ru', 'uk', 'ar', 'fa'] as const;
+export const locales = [
+  'en',
+  'tr',
+  'de',
+  'fr',
+  'es',
+  'it',
+  'nl',
+  'pl',
+  'ro',
+  'ru',
+  'uk',
+  'ar',
+  'fa',
+] as const;
 export type Locale = (typeof locales)[number];
 export type DictLocale = Exclude<Locale, 'en' | 'tr'>;
 
 export const isLocale = (v: string): v is Locale => (locales as readonly string[]).includes(v);
 
-export const localeInfo: Record<Locale, { name: string; english: string; dir: 'ltr' | 'rtl'; og: string }> = {
+export const localeInfo: Record<
+  Locale,
+  { name: string; english: string; dir: 'ltr' | 'rtl'; og: string }
+> = {
   en: { name: 'English', english: 'English', dir: 'ltr', og: 'en_GB' },
   tr: { name: 'Türkçe', english: 'Turkish', dir: 'ltr', og: 'tr_TR' },
   de: { name: 'Deutsch', english: 'German', dir: 'ltr', og: 'de_DE' },
