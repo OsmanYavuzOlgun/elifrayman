@@ -8,10 +8,13 @@ const source = path.join(publicDir, 'images', 'branding', 'tooth-logo.png');
 const outputDir = publicDir;
 
 const trimOptions = { background: { r: 0, g: 0, b: 0, alpha: 0 } };
-const esc = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
 async function logoPng(size) {
-  return sharp(source).trim(trimOptions).resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
+  return sharp(source)
+    .trim(trimOptions)
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
 }
 
 function createIco(images) {
@@ -49,7 +52,13 @@ await writeIcon('android-chrome-192x192.png', 192);
 await writeIcon('android-chrome-512x512.png', 512);
 const favicon16 = await logoPng(16);
 const favicon32 = await logoPng(32);
-await writeFile(path.join(outputDir, 'favicon.ico'), createIco([{ size: 16, data: favicon16 }, { size: 32, data: favicon32 }]));
+await writeFile(
+  path.join(outputDir, 'favicon.ico'),
+  createIco([
+    { size: 16, data: favicon16 },
+    { size: 32, data: favicon32 },
+  ]),
+);
 
 const logo = await logoPng(300);
 const svg = `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
@@ -65,14 +74,18 @@ const svg = `<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http:/
   <text x="265" y="495" text-anchor="middle" fill="#18254b" font-family="Arial, sans-serif" font-size="21" font-weight="700">İstanbul, Türkiye</text>
 </svg>`;
 const shareBase = await sharp(Buffer.from(svg)).png().toBuffer();
-const share = await sharp(shareBase).composite([{ input: logo, left: 815, top: 155 }]).png({ compressionLevel: 9 }).toBuffer();
+const share = await sharp(shareBase)
+  .composite([{ input: logo, left: 815, top: 155 }])
+  .png({ compressionLevel: 9 })
+  .toBuffer();
 await writeFile(path.join(outputDir, 'og-image.png'), share);
 await writeFile(path.join(outputDir, 'twitter-image.png'), share);
 
 const manifest = {
   name: 'Elif Rayman | Dentistry & Dental Tourism',
   short_name: 'Elif Rayman',
-  description: 'Dentistry and dental tourism information from Elif Rayman in \u0130stanbul, T\u00fcrkiye.',
+  description:
+    'Dentistry and dental tourism information from Elif Rayman in \u0130stanbul, T\u00fcrkiye.',
   start_url: '/en',
   scope: '/',
   display: 'standalone',
@@ -85,7 +98,17 @@ const manifest = {
 };
 await writeFile(path.join(outputDir, 'site.webmanifest'), `${JSON.stringify(manifest, null, 2)}\n`);
 
-const outputFiles = ['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'icon.png', 'apple-icon.png', 'android-chrome-192x192.png', 'android-chrome-512x512.png', 'og-image.png', 'twitter-image.png'];
+const outputFiles = [
+  'favicon.ico',
+  'favicon-16x16.png',
+  'favicon-32x32.png',
+  'icon.png',
+  'apple-icon.png',
+  'android-chrome-192x192.png',
+  'android-chrome-512x512.png',
+  'og-image.png',
+  'twitter-image.png',
+];
 for (const filename of outputFiles) {
   const filePath = path.join(outputDir, filename);
   const fileSize = Math.round((await readFile(filePath)).length / 1024);
