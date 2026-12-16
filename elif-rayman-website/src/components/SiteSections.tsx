@@ -8,6 +8,7 @@ import { properNames } from '@/lib/properNames';
 import { ResultsShowcase } from '@/components/Results';
 import { resultsCopy } from '@/lib/results';
 import { txFor, inLocale } from '@/i18n/server';
+import { PatientsSection } from '@/components/PatientsSection';
 
 /**
  * Background-removed portraits (generated locally from the supplied photos), upscaled 2x with
@@ -15,7 +16,7 @@ import { txFor, inLocale } from '@/i18n/server';
  */
 const cut = {
   smile: { src: '/images/doctor/cutout/white-coat-portrait@2x.webp', w: 1590, h: 2020 },
-  coat: { src: '/images/doctor/cutout/clinical-treatment-02@2x.webp', w: 1456, h: 1794 },
+  coat: { src: '/images/doctor/clinical-treatment-02@2x.png', w: 1024, h: 1536 },
   model: { src: '/images/doctor/cutout/oral-health@2x.webp', w: 1496, h: 2026 },
 };
 const slugs = ['smile-design', 'dental-implants', 'veneers', 'preventive-care'];
@@ -93,7 +94,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
   const tr = locale === 'tr'; const tx = txFor(locale);
   return (
     <section className="sec">
-      <div className="wrap two two--media">
+      <div className="wrap two two--media home-biography">
         <Portrait img={cut.smile} alt={tx('Elif Rayman explaining oral hygiene with dental floss', 'Elif Rayman diş ipi ile ağız bakımını anlatıyor')} />
         <div className="stack">
           <Kicker n="01">{c.about.eyebrow}</Kicker>
@@ -363,10 +364,11 @@ export function HomeSections({ locale }: { locale: Locale }) {
   return (
     <>
       <Hero locale={locale} />
-      <InfoStrip locale={locale} />
-      <AboutSection locale={locale} />
-      <TreatmentsSection locale={locale} />
       <ResultsSection locale={locale} />
+      <AboutSection locale={locale} />
+      <PatientsSection locale={locale} />
+      <InfoStrip locale={locale} />
+      <TreatmentsSection locale={locale} />
       <ApproachSection locale={locale} />
       <TourismSection locale={locale} />
       <JourneySection locale={locale} />

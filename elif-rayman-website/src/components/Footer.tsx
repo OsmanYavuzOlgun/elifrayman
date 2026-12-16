@@ -45,10 +45,9 @@ export function Footer({ locale }: { locale: Locale }) {
           <span>
             <Link href={`/${locale}/privacy-policy`}>{tx('Privacy', 'Gizlilik')}</Link> · <Link href={`/${locale}/cookie-policy`}>{tx('Cookies', 'Çerezler')}</Link> · {tx('Medical disclaimer', 'Tıbbi sorumluluk reddi')}
           </span>
-          <span>41.0082° N · 28.9784° E</span>
+          <span>{c.footer.location}</span>
         </div>
       </div>
-      <div className="ft__mark" aria-hidden="true" lang="tr"><span>Elif</span><em>Rayman</em></div>
     </footer>
   );
 }

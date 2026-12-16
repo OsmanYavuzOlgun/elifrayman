@@ -132,8 +132,10 @@ html.menu-open .hd { background: transparent; border-color: transparent; backdro
 .hd__name small { font-family: var(--mono); font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; color: var(--faint); margin-top: .2rem; }
 .hd__tools { display: flex; align-items: center; gap: .5rem; }
 .hd__cta, .hd__locale, .hd__theme, .hd__burger { height: 44px; border-radius: 999px; border: 1px solid var(--line-2); display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; transition: background .3s, color .3s, border-color .3s; }
-.hd__cta { padding: 0 1.3rem; font-family: var(--sans); font-weight: 700; font-size: .72rem; letter-spacing: .1em; background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
-.hd__cta:hover { background: var(--ink); color: var(--bg); }
+.hd__cta { position: relative; isolation: isolate; overflow: hidden; transition: color 300ms ease, border-color 300ms ease, box-shadow 300ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1); padding: 0 1.3rem; font-family: var(--sans); font-weight: 700; font-size: .72rem; letter-spacing: .1em; background: var(--gold-grad); color: var(--on-gold); border-color: transparent; }
+.hd__cta::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--ink); opacity: 0; transition: opacity 300ms ease; }
+.hd__cta:hover { color: var(--bg); }
+.hd__cta:hover::before { opacity: 1; }
 .hd__locale, .hd__theme { width: 44px; }
 .hd__theme .ico-light { display: none; }
 html[data-theme='light'] .hd__theme .ico-light { display: block; }
@@ -174,7 +176,6 @@ html[data-theme='light'] .hd__theme .ico-dark { display: none; }
 .hx__name span:last-child { font-style: italic; padding-right: .06em; }
 /* room above the caps so the dot of İ is painted by the gold background */
 .hx__name { padding-top: .34em; margin-top: -.16em; }
-.ft__mark { padding-top: calc(2vw + .2em); }
 .hx__copy { grid-area: copy; display: grid; gap: 1.2rem; max-width: 560px; }
 .hx__title { font-family: var(--display); font-weight: 500; font-size: clamp(2.1rem, 3.2vw, 3.6rem); line-height: 1.05; letter-spacing: -.03em; }
 .hx__title i { padding-right: .1em; }
@@ -195,6 +196,19 @@ html[data-theme='light'] .hd__theme .ico-dark { display: none; }
 .sec--line { border-top: 1px solid var(--line); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 7vw, 8rem); align-items: start; }
 .two--media { align-items: center; }
+@media (min-width: 901px) {
+  .home-biography { grid-template-areas: "text portrait"; }
+  .home-biography > .portrait { grid-area: portrait; }
+  .home-biography > .stack { grid-area: text; }
+}
+.patients__card { position: relative; aspect-ratio: 4 / 5; border-radius: 20px; overflow: hidden; background: var(--bg-3); border: 1px solid var(--line); }
+.patients__card img { object-fit: contain; }
+.patients__card--placeholder img { padding: 20%; }
+.patients__placeholder { position: absolute; inset-inline: 1rem; bottom: 1rem; text-align: center; font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+.patients__controls { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
+.patients__control { display: inline-flex; justify-content: center; align-items: center; width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink); background: var(--bg-2); transition: background-color 300ms ease, color 300ms ease; }
+.patients__control:hover { background: var(--ink); color: var(--bg); }
+.patients__control:disabled { opacity: .4; cursor: default; }
 .stack { display: grid; gap: 1.4rem; align-content: start; }
 .stack > .kicker { margin-bottom: .1rem; }
 .stack > p { color: var(--muted); max-width: 58ch; }
@@ -346,10 +360,6 @@ html[data-theme='light'] .hd__theme .ico-dark { display: none; }
 .ft__grid a:hover { color: var(--gold); }
 .ft__legal { display: flex; justify-content: space-between; gap: 1rem 1.5rem; flex-wrap: wrap; margin-top: 4rem; padding: 1.5rem 0; border-top: 1px solid var(--line); font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
 .ft__legal a:hover { color: var(--gold); }
-.ft__mark { display: flex; justify-content: center; align-items: baseline; gap: .25em; font-family: var(--display); font-size: min(11vw, 190px); line-height: 1.05; letter-spacing: -.035em; text-transform: uppercase; white-space: nowrap; padding: 2vw var(--gut) clamp(16px, 3vw, 40px); pointer-events: none; }
-.ft__mark em { padding-right: .06em; }
-.ft__mark span, .ft__mark em { padding-top: .32em; margin-top: -.32em; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ft__mark em { font-style: italic; }
 
 /* ---------- WhatsApp composer ---------- */
 .wa { position: fixed; right: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px); z-index: 95; display: grid; justify-items: end; gap: .8rem; }
@@ -753,7 +763,7 @@ html[dir='rtl'] :is(i, em, .h-xl .ln:last-child > span, .h-xxl .ln:last-child > 
 html[dir='rtl'] :is(h1, h2, h3, .h-xl, .h-xxl) { line-height: 1.35; }
 html[dir='rtl'] body { line-height: 1.8; }
 /* Keep the brand mark and the comparison slider left-to-right. */
-html[dir='rtl'] :is(.ba, .ft__mark, .hx__name, .dock__brand, .hd__name strong) { direction: ltr; }
+html[dir='rtl'] :is(.ba, .hx__name, .dock__brand, .hd__name strong) { direction: ltr; }
 /* Directional icons point the reading way. */
 html[dir='rtl'] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-chevron-right, .lucide-chevron-left) { transform: scaleX(-1); }
 

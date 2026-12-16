@@ -7,10 +7,12 @@ import { ArrowUpRight } from 'lucide-react';
 import { PageHero, Title, CTASection } from '@/components/SiteSections';
 import { getCopy, type Locale } from '@/lib/content';
 import { properNames } from '@/lib/properNames';
-import { txFor } from '@/i18n/server';
+import { txFor, inLocale } from '@/i18n/server';
+import { biography } from '@/lib/biography';
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params; const c = getCopy(locale); const tr = locale === 'tr'; const tx = txFor(locale);
+  const bio = inLocale(biography, locale);
   const timeline = [
     { k: '2017–2022', h: tx('Kırıkkale University', 'Kırıkkale Üniversitesi'), p: tx('Faculty of Dentistry — clinical education and patient care experience.', 'Diş Hekimliği Fakültesi — klinik eğitim ve hasta bakımı deneyimi.') },
     { k: tx('Approach', 'Yaklaşım'), h: tx('Clear communication', 'Açık iletişim'), p: tx('Making patient questions, treatment options and next steps easier to understand.', 'Hasta sorularını, tedavi seçeneklerini ve sonraki adımları anlaşılır kılmaya odaklanır.') },
@@ -21,12 +23,11 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
       <PageHero eyebrow={c.about.eyebrow} title={tx('A calm, personal approach to dentistry.', 'Diş hekimliğinde sakin, kişisel bir yaklaşım.')} />
       <section className="sec">
         <div className="wrap two two--media">
-          <div className="photo photo--fill"><Image src="/images/doctor/elif-rayman-clinical-treatment-02.jpg" alt={tx('Dentist Elif Rayman in a white coat', 'Diş Hekimi Elif Rayman beyaz önlüğüyle')} fill sizes="(max-width: 900px) 90vw, 40vw" priority /></div>
+          <div className="photo"><Image src="/images/doctor/rayman-bio-new.jpeg" alt={bio.portraitAlt} width={854} height={1280} sizes="(max-width: 900px) 90vw, 40vw" priority /></div>
           <div className="stack">
             <div className="kicker" data-reveal><span>{properNames(tx('Elif Rayman / Dentist', 'Elif Rayman / Diş Hekimi'))}</span></div>
-            <Title text={tx('Personal biography', 'Kişisel biyografi')} className="h-xl" />
-            <p className="big-p" data-reveal>{c.about.text}</p>
-            <p data-reveal>{c.about.philosophy}</p>
+            <Title text={bio.title} className="h-xl" />
+            {bio.paragraphs.map((paragraph) => <p key={paragraph} data-reveal>{paragraph}</p>)}
             <Link className="ulink" href={`/${locale}/contact`}>{c.actions.request} <ArrowUpRight size={16} /></Link>
           </div>
         </div>
